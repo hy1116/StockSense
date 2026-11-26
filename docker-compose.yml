@@ -23,7 +23,7 @@ services:
   redis:
     image: redis:7-alpine
     container_name: stocksense-redis
-    command: redis-server --appendonly yes
+    command: redis-server --appendonly yes --maxmemory 128mb --maxmemory-policy volatile-lru  # TTL 있는 캐시 키만 축출
     ports:
       - "6379:6379"
     volumes:
@@ -47,6 +47,12 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: 6379
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092  # 컨테이너 내부 통신용
+      # 메모리 경량화
+      MALLOC_ARENA_MAX: "2"          # glibc 스레드별 arena 증식 억제 (Python 멀티스레드 RSS 감소)
+      TF_CPP_MIN_LOG_LEVEL: "2"
+      TF_NUM_INTRAOP_THREADS: "2"    # 단일 샘플 추론이라 스레드풀 최소화
+      TF_NUM_INTEROP_THREADS: "1"
+      OMP_NUM_THREADS: "2"           # XGBoost/numpy 스레드 제한
     ports:
       - "8000:8000"
     volumes:
@@ -111,6 +117,8 @@ services:
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
       KAFKA_LOG_RETENTION_HOURS: 24
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      # JVM 힙 제한 (기본 1GB → 단일 브로커/저트래픽엔 256MB로 충분)
+      KAFKA_HEAP_OPTS: "-Xmx256m -Xms256m"
     volumes:
       - kafka_data:/var/lib/kafka/data  # apache/kafka 데이터 경로
     healthcheck:
@@ -121,14 +129,18 @@ services:
       start_period: 30s
 
   # Kafka UI - 토픽/메시지 모니터링 (localhost:8989)
+  # 필요할 때만: docker-compose --profile debug up -d kafka-ui
   kafka-ui:
     image: provectuslabs/kafka-ui:latest
     container_name: stocksense-kafka-ui
+    profiles:
+      - debug
     ports:
       - "8989:8080"
     environment:
       - KAFKA_CLUSTERS_0_NAME=stocksense-local
       - KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS=kafka:29092
+      - JAVA_OPTS=-Xmx192m -Xms64m
     depends_on:
       kafka:
         condition: service_healthy

@@ -118,6 +118,9 @@ spec:
         # PVC 마운트 경로와 일치시켜 데이터 영속성 확보
         - name: KAFKA_LOG_DIRS
           value: "/var/lib/kafka/data"
+        # JVM 힙 제한 (limits 1Gi 안에서 페이지 캐시 여유 확보)
+        - name: KAFKA_HEAP_OPTS
+          value: "-Xmx256m -Xms256m"
 
         volumeMounts:
         - name: kafka-storage

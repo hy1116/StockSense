@@ -198,6 +198,10 @@ async def activate_model(
         model.is_active = True
         await db.commit()
 
+        # 캐시된 예측 서비스가 다음 요청에서 새 모델을 로드하도록 표시
+        from app.services.prediction import reset_prediction_service
+        reset_prediction_service()
+
         logger.info(f"Model activated: ID={model.id}, Version={model.model_version}")
 
         return {

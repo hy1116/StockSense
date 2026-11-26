@@ -32,6 +32,17 @@ spec:
         env:
         - name: TZ
           value: "Asia/Seoul"
+        # 메모리 경량화
+        - name: MALLOC_ARENA_MAX
+          value: "2"
+        - name: TF_CPP_MIN_LOG_LEVEL
+          value: "2"
+        - name: TF_NUM_INTRAOP_THREADS
+          value: "2"
+        - name: TF_NUM_INTEROP_THREADS
+          value: "1"
+        - name: OMP_NUM_THREADS
+          value: "2"
         - name: DATABASE_URL
           valueFrom:
             configMapKeyRef:

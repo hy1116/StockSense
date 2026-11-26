@@ -1,7 +1,10 @@
 """주가 예측 서비스 (XGBoost + LSTM 앙상블)"""
+import gc
 import logging
 import os
 import pickle
+import threading
+import time
 import json
 import tempfile
 from typing import Dict, List, Optional
@@ -874,7 +877,11 @@ class PredictionService:
             X_input = scaled.reshape(1, LSTM_WINDOW_SIZE, -1)
 
             # 예측 (스케일된 값)
-            pred_scaled = lstm_model.predict(X_input, verbose=0)[0][0]
+            # model.predict()는 호출마다 tf.data 파이프라인을 생성해 메모리 누수/지연 유발
+            # → 단일 샘플은 직접 호출(__call__)이 훨씬 가볍다
+            pred_scaled = float(
+                np.asarray(lstm_model(X_input.astype(np.float32), training=False))[0][0]
+            )
 
             # 역변환
             pred_raw = target_scaler.inverse_transform(
@@ -1402,6 +1409,64 @@ class PredictionService:
         }
 
 
+# ── 예측 서비스 싱글턴 ────────────────────────────────────────────
+# 요청마다 PredictionService()를 생성하면 XGBoost/LSTM 모델을 DB에서 매번
+# 역직렬화(keras load_model 포함)하여 메모리가 급증한다.
+# → 프로세스당 1개 인스턴스를 유지하고, 활성 모델 구성이 바뀔 때만 재로드한다.
+_service_lock = threading.Lock()
+_service: Optional[PredictionService] = None
+_service_signature: Optional[tuple] = None
+_signature_checked_at: float = 0.0
+_SIGNATURE_CHECK_INTERVAL = 60  # 활성 모델 변경 확인 주기 (초)
+
+
+def _active_model_signature() -> Optional[tuple]:
+    """활성 모델 id 목록 (가벼운 쿼리). 실패 시 None"""
+    try:
+        engine, _ = _get_sync_db()
+        with engine.connect() as conn:
+            rows = conn.execute(text(
+                "SELECT id FROM model_training_history WHERE is_active = true ORDER BY id"
+            )).fetchall()
+        return tuple(r[0] for r in rows)
+    except Exception as e:
+        logger.debug(f"활성 모델 시그니처 조회 실패: {e}")
+        return None
+
+
 def get_prediction_service() -> PredictionService:
-    """예측 서비스 인스턴스 반환"""
-    return PredictionService()
+    """예측 서비스 싱글턴 반환 (활성 모델 변경 시 자동 재로드)"""
+    global _service, _service_signature, _signature_checked_at
+
+    now = time.monotonic()
+    if _service is not None and now - _signature_checked_at < _SIGNATURE_CHECK_INTERVAL:
+        return _service
+
+    with _service_lock:
+        now = time.monotonic()
+        if _service is not None and now - _signature_checked_at < _SIGNATURE_CHECK_INTERVAL:
+            return _service
+
+        signature = _active_model_signature()
+        _signature_checked_at = now
+
+        # DB 조회 실패 시 기존 인스턴스 유지
+        if _service is not None and (signature is None or signature == _service_signature):
+            return _service
+
+        logger.info(f"PredictionService 로드 (active models={signature})")
+        new_service = PredictionService()
+        old_service = _service
+        _service, _service_signature = new_service, signature
+
+    if old_service is not None:
+        del old_service
+        gc.collect()  # 이전 모델(특히 Keras) 메모리 즉시 회수
+    return _service
+
+
+def reset_prediction_service() -> None:
+    """다음 요청에서 모델을 강제로 재로드 (모델 활성화 API 등에서 호출)"""
+    global _signature_checked_at
+    with _service_lock:
+        _signature_checked_at = 0.0
