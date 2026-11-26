@@ -54,6 +54,60 @@ XGB_WEIGHT_DEFAULT = 0.6
 LSTM_WEIGHT_DEFAULT = 0.4
 
 
+class _OnnxLSTM:
+    """onnxruntime 기반 LSTM 추론기 (TensorFlow 없이 동작)"""
+
+    def __init__(self, model_bytes: bytes):
+        import onnxruntime as ort
+
+        opts = ort.SessionOptions()
+        opts.intra_op_num_threads = int(os.getenv("ORT_INTRA_OP_THREADS", "1"))
+        opts.inter_op_num_threads = 1
+        opts.enable_cpu_mem_arena = False   # 소형 모델: 메모리 아레나 선할당 방지
+        self._sess = ort.InferenceSession(
+            model_bytes, sess_options=opts, providers=["CPUExecutionProvider"])
+        self._input = self._sess.get_inputs()[0].name
+
+    def predict_one(self, x: np.ndarray) -> float:
+        out = self._sess.run(None, {self._input: np.asarray(x, dtype=np.float32)})[0]
+        return float(out.reshape(-1)[0])
+
+
+class _KerasLSTM:
+    """레거시 .keras 모델 추론기 (keras 설치 환경 전용)"""
+
+    def __init__(self, model_bytes: bytes):
+        import keras
+
+        tmp_path = None
+        try:
+            with tempfile.NamedTemporaryFile(suffix='.keras', delete=False) as tmp:
+                tmp.write(model_bytes)
+                tmp_path = tmp.name
+            self._model = keras.models.load_model(tmp_path)
+        finally:
+            if tmp_path and os.path.exists(tmp_path):
+                os.remove(tmp_path)
+
+    def predict_one(self, x: np.ndarray) -> float:
+        # model.predict()는 호출마다 tf.data 파이프라인을 생성 → 단일 샘플은 직접 호출
+        out = self._model(np.asarray(x, dtype=np.float32), training=False)
+        return float(np.asarray(out).reshape(-1)[0])
+
+
+def _load_lstm_runtime(model_bytes: bytes):
+    """바이너리 형식(ONNX / .keras zip)을 판별해 추론기 생성. 불가하면 None"""
+    if model_bytes[:2] == b"PK":  # .keras = zip 아카이브
+        try:
+            return _KerasLSTM(model_bytes)
+        except ImportError:
+            logger.warning(
+                "LSTM 모델이 레거시 .keras 형식인데 keras가 설치되어 있지 않아 건너뜁니다. "
+                "`python ml/convert_lstm_to_onnx.py` 로 ONNX 변환하세요.")
+            return None
+    return _OnnxLSTM(model_bytes)
+
+
 class PredictionService:
     """주가 예측 서비스 (XGBoost + LSTM 앙상블)"""
 
@@ -251,17 +305,16 @@ class PredictionService:
             logger.warning(f"Failed to load models from DB: {e}")
 
     def _load_lstm_from_record(self, record, long: bool = False):
-        """DB 레코드에서 LSTM 모델 로드 (long=True이면 장기 모델 속성에 저장)"""
-        tmp_path = None
+        """DB 레코드에서 LSTM 모델 로드 (long=True이면 장기 모델 속성에 저장)
+
+        - ONNX 바이너리: onnxruntime으로 로드 (기본, TensorFlow 불필요)
+        - .keras(zip) 바이너리: 레거시. keras가 설치된 환경에서만 로드되며,
+          백엔드에서는 `python ml/convert_lstm_to_onnx.py` 로 변환 필요
+        """
         try:
-            import keras
-
-            # .keras 바이너리를 임시 파일로 저장 후 로드
-            with tempfile.NamedTemporaryFile(suffix='.keras', delete=False) as tmp:
-                tmp.write(record.model_binary)
-                tmp_path = tmp.name
-
-            model = keras.models.load_model(tmp_path)
+            model = _load_lstm_runtime(record.model_binary)
+            if model is None:
+                return
             scaler_dict = pickle.loads(record.scaler_binary)
             info = {
                 'id': record.id,
@@ -290,10 +343,10 @@ class PredictionService:
 
         except Exception as e:
             logger.warning(f"Failed to load LSTM model: {e}")
-            self.lstm_model = None
-        finally:
-            if tmp_path and os.path.exists(tmp_path):
-                os.remove(tmp_path)
+            if long:
+                self.lstm_model_long = None
+            else:
+                self.lstm_model = None
 
     def _get_default_feature_columns(self) -> list:
         """기본 피처 컬럼 반환 (35개: 기술적+뉴스+재무+매크로)"""
@@ -877,11 +930,7 @@ class PredictionService:
             X_input = scaled.reshape(1, LSTM_WINDOW_SIZE, -1)
 
             # 예측 (스케일된 값)
-            # model.predict()는 호출마다 tf.data 파이프라인을 생성해 메모리 누수/지연 유발
-            # → 단일 샘플은 직접 호출(__call__)이 훨씬 가볍다
-            pred_scaled = float(
-                np.asarray(lstm_model(X_input.astype(np.float32), training=False))[0][0]
-            )
+            pred_scaled = lstm_model.predict_one(X_input)
 
             # 역변환
             pred_raw = target_scaler.inverse_transform(

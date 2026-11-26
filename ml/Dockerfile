@@ -8,10 +8,9 @@ RUN apt-get update && apt-get install -y \
     libpq-dev \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt .
-# google-generativeai는 백엔드 전용 (ML 파이프라인 불필요), protobuf 충돌 방지를 위해 제외
-RUN grep -v "google-generativeai" requirements.txt > requirements-ml.txt && \
-    pip install --prefix=/install -r requirements-ml.txt
+COPY requirements.txt requirements-ml.txt ./
+# 백엔드 의존성 + 학습용(TensorFlow, onnx 등)
+RUN pip install --no-cache-dir --prefix=/install -r requirements-ml.txt
 
 FROM python:3.11-slim
 WORKDIR /app

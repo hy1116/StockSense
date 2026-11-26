@@ -362,17 +362,18 @@ class DailyModelTrainer:
         logger.info(f"[LSTM] Test R²: {test_score:.4f}")
         logger.info(f"[LSTM] MAE: {mae:.2f}, RMSE: {rmse:.2f}, MAPE: {mape:.2f}%")
 
-        # 모델을 BytesIO로 직렬화 (.keras 포맷)
-        tmp_path = None
+        # 모델을 ONNX로 직렬화 (백엔드는 TensorFlow 없이 onnxruntime으로 추론)
+        # 변환 후 테스트셋 예측값과 비교 검증 — 불일치 시 저장하지 않음
         try:
-            with tempfile.NamedTemporaryFile(suffix='.keras', delete=False) as tmp:
-                tmp_path = tmp.name
-            model.save(tmp_path)
-            with open(tmp_path, 'rb') as f:
-                model_bytes = f.read()
-        finally:
-            if tmp_path and os.path.exists(tmp_path):
-                os.remove(tmp_path)
+            from ml.onnx_export import keras_to_onnx_bytes, verify_onnx
+            model_bytes = keras_to_onnx_bytes(model)
+            n_verify = min(len(X_test), 256)
+            max_diff = verify_onnx(model, model_bytes, X_test[:n_verify],
+                                   keras_pred=y_test_pred_scaled[:n_verify])
+            logger.info(f"[LSTM] ONNX 변환 완료 ({len(model_bytes)/1024:.1f}KB, max_diff={max_diff:.2e})")
+        except Exception as e:
+            logger.error(f"[LSTM] ONNX 변환 실패 — LSTM 모델을 저장하지 않습니다: {e}")
+            return None
 
         # 스케일러를 dict로 직렬화
         scaler_dict = {
@@ -490,7 +491,7 @@ class DailyModelTrainer:
 
         version = self.get_next_version()
         model_type = f"LSTM_{horizon_days}d"
-        model_name = f"lstm_{horizon_days}d_{version}.keras"
+        model_name = f"lstm_{horizon_days}d_{version}.onnx"
 
         with self.Session() as session:
             # model_type별 활성화 (같은 type만 비활성화)

@@ -1,0 +1,13 @@
+# ── ML 파이프라인(수집/학습) 의존성 ────────────────────────────────
+# ml/ 스크립트가 app/ 모듈(DB 모델, KIS API, 뉴스 크롤러, 예측 서비스)을 사용하므로 백엔드 의존성 포함
+-r requirements.txt
+
+# 학습 (LSTM은 학습 후 ONNX로 변환해 저장 → ml/onnx_export.py)
+tensorflow==2.20.0
+keras==3.13.0
+onnx==1.23.2
+scipy==1.16.3
+
+# 데이터 수집
+yfinance==0.2.50
+finance-datareader>=0.9.50

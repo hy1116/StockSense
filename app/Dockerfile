@@ -15,7 +15,8 @@ RUN apt-get update && apt-get install -y \
 COPY requirements.txt .
 
 # Python 패키지 설치
-RUN pip install --prefix=/install -r requirements.txt
+# 백엔드 런타임 의존성만 (TensorFlow 없음 — LSTM은 onnxruntime으로 추론)
+RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 
 FROM python:3.11-slim
 WORKDIR /app

@@ -11,7 +11,8 @@ StockSense is a Korean stock portfolio management and AI price prediction servic
 ### Backend (FastAPI)
 ```bash
 # Install dependencies
-pip install -r requirements.txt
+pip install -r requirements.txt        # backend runtime only (no TensorFlow)
+pip install -r requirements-dev.txt    # backend + ML pipeline (TensorFlow) + pytest
 
 # Run locally (from project root)
 uvicorn app.main:app --reload
@@ -58,6 +59,7 @@ python ml/train_model.py                          # XGBoost
 python ml/daily_train_batch.py                    # XGBoost + LSTM
 python ml/train_model.py --activate-anyway        # Force activate new model
 python ml/train_model.py --no-db                  # Train without saving to DB
+python ml/convert_lstm_to_onnx.py                 # One-off: convert legacy .keras LSTM rows in DB to ONNX (--all, --dry-run)
 ```
 
 ### Kubernetes
@@ -105,9 +107,10 @@ Redis caches stock detail, intraday charts, and market rankings for 10 minutes. 
 ### ML Prediction Service (`services/prediction.py`)
 - **Ensemble**: XGBoost (60%) + LSTM (40%)
 - Models are loaded from PostgreSQL `model_training_history` table (active flag), with fallback to `./models/stock_prediction_v1.pkl`
+- LSTM is stored as **ONNX** (`ml/onnx_export.py` converts after training) and served with `onnxruntime`; the backend image has no TensorFlow. Legacy `.keras` blobs load only where keras is installed.
+- `get_prediction_service()` returns a process-wide singleton; it reloads only when the set of active model ids changes (checked every 60s, or immediately after `/api/ml-models` activation)
 - Technical indicators computed: MA5/10/20, RSI, Bollinger Bands, MACD
 - News sentiment features fetched from `stock_news` table
-- `PredictionService` is instantiated per-request (loads models from DB each time)
 
 ### ML Pipeline (`ml/`)
 Sequential steps orchestrated by `run_pipeline.py`, run as a Kubernetes CronJob via Argo Workflows:

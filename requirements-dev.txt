@@ -1,0 +1,5 @@
+# 로컬 개발/테스트용 (백엔드 + ML + 테스트 도구)
+-r requirements-ml.txt
+
+pytest==8.3.4
+pytest-asyncio==0.25.2
