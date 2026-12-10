@@ -143,6 +143,7 @@ class PredictionService:
         self.learned_lstm_weight_long = None
 
         self.feature_columns = []
+        self.feature_columns_long = []  # 장기 모델 학습 시 피처 (단기와 다를 수 있음)
         self.model_version = None
         self.model_info = {}
 
@@ -186,7 +187,7 @@ class PredictionService:
                     select(ModelTrainingHistory)
                     .where(ModelTrainingHistory.is_active == True)
                     .where(ModelTrainingHistory.model_type.in_([
-                        'XGBoostRegressor', 'GradientBoostingRegressor'
+                        'XGBoostRegressor_1d', 'XGBoostRegressor', 'GradientBoostingRegressor'
                     ]))
                     .order_by(ModelTrainingHistory.trained_at.desc())
                     .limit(1)
@@ -266,6 +267,8 @@ class PredictionService:
                 if xgb_long_record and xgb_long_record.model_binary and xgb_long_record.scaler_binary:
                     self.xgb_model_long = pickle.loads(xgb_long_record.model_binary)
                     self.xgb_scaler_long = pickle.loads(xgb_long_record.scaler_binary)
+                    if xgb_long_record.feature_columns:
+                        self.feature_columns_long = json.loads(xgb_long_record.feature_columns)
                     self.xgb_info_long = {
                         'id': xgb_long_record.id,
                         'version': xgb_long_record.model_version,
@@ -880,8 +883,9 @@ class PredictionService:
                 **macro,
             }
 
-            features = [features_dict.get(col, 0) for col in self.feature_columns]
-            X = pd.DataFrame([features], columns=self.feature_columns)
+            columns = (self.feature_columns_long or self.feature_columns) if long else self.feature_columns
+            features = [features_dict.get(col, 0) for col in columns]
+            X = pd.DataFrame([features], columns=columns)
             xgb_model = self.xgb_model_long if long else self.xgb_model
             xgb_scaler = self.xgb_scaler_long if long else self.xgb_scaler
             X_scaled = xgb_scaler.transform(X)
