@@ -118,7 +118,7 @@ Sequential steps orchestrated by `run_pipeline.py`, run as a Kubernetes CronJob 
 2. `evaluate_predictions.py` – Evaluate previous day predictions
 3. `crawl_news.py` – News crawling + sentiment analysis
 4. `preprocess_data.py` – Feature engineering (outputs to `./data/datasets/`)
-5. `daily_train_batch.py` – Train XGBoost + LSTM, save to DB with auto-activation if better than current
+5. `daily_train_batch.py` – Train XGBoost + LSTM on **return** targets (`target_return`, `target_return_20d`) with a date-based split (last 20% of trading days = test, horizon-day embargo). Auto-activation re-evaluates the current active model on the same test rows and activates the new one if direction accuracy is ≥ current and MAE ≤ 1.1× current. Notes `"target": "return"` tell serving to convert `current_price × (1 + pred)`; models without it are legacy absolute-price models
 
 ### Database
 PostgreSQL with SQLAlchemy 2.0 async. Key tables: `stocks`, `users`, `watchlist`, `price_alerts`, `stock_news`, `model_training_history`, `comments`.

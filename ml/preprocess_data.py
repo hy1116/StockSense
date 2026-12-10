@@ -460,20 +460,24 @@ class DataPreprocessor:
         """학습/검증/테스트 데이터 분할"""
         print("\n✂️  Splitting dataset...")
 
-        # 시계열 데이터는 시간 순서대로 분할 (shuffle X)
-        n = len(df)
-        train_end = int(n * train_ratio)
-        val_end = int(n * (train_ratio + val_ratio))
+        # 시계열 데이터는 "날짜" 기준으로 분할 (shuffle X)
+        # combined_df는 종목별 파일을 이어 붙인 것이라 행 순서로 자르면
+        # 종목 단위로 잘려 미래 데이터가 학습에 섞인다 → 날짜 분위수로 자른다.
+        dates = pd.to_datetime(df["date"])
+        unique_dates = np.sort(dates.unique())
+        train_cut = unique_dates[int(len(unique_dates) * train_ratio)]
+        val_cut = unique_dates[int(len(unique_dates) * (train_ratio + val_ratio))]
 
-        train_df = df.iloc[:train_end]
-        val_df = df.iloc[train_end:val_end]
-        test_df = df.iloc[val_end:]
+        train_df = df[dates < train_cut]
+        val_df = df[(dates >= train_cut) & (dates < val_cut)]
+        test_df = df[dates >= val_cut]
 
-        print(f"   Train: {len(train_df)} records ({train_ratio*100:.0f}%)")
-        print(f"   Validation: {len(val_df)} records ({val_ratio*100:.0f}%)")
-        print(f"   Test: {len(test_df)} records ({(1-train_ratio-val_ratio)*100:.0f}%)")
+        print(f"   Train: {len(train_df)} records (~{pd.Timestamp(train_cut).date()})")
+        print(f"   Validation: {len(val_df)} records ({pd.Timestamp(train_cut).date()}~{pd.Timestamp(val_cut).date()})")
+        print(f"   Test: {len(test_df)} records ({pd.Timestamp(val_cut).date()}~)")
 
-        # 저장
+        # 전체 데이터 (daily_train_batch가 자체 날짜 분할에 사용)
+        df.to_csv(self.datasets_dir / "all.csv", index=False, encoding="utf-8-sig")
         train_df.to_csv(self.datasets_dir / "train.csv", index=False, encoding="utf-8-sig")
         val_df.to_csv(self.datasets_dir / "validation.csv", index=False, encoding="utf-8-sig")
         test_df.to_csv(self.datasets_dir / "test.csv", index=False, encoding="utf-8-sig")

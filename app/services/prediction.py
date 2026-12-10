@@ -53,6 +53,18 @@ LSTM_WINDOW_SIZE = 20
 XGB_WEIGHT_DEFAULT = 0.6
 LSTM_WEIGHT_DEFAULT = 0.4
 
+# 수익률 모델 예측 상한 (KRX 일일 가격제한폭 30% / 장기는 여유 있게)
+MAX_RETURN_SHORT = 0.30
+MAX_RETURN_LONG = 0.60
+
+
+def _record_target(record) -> str:
+    """학습 이력 notes의 타겟 유형: 'return'(수익률) 또는 'price'(레거시 절대가격)"""
+    try:
+        return json.loads(record.notes).get('target', 'price') if record.notes else 'price'
+    except Exception:
+        return 'price'
+
 
 class _OnnxLSTM:
     """onnxruntime 기반 LSTM 추론기 (TensorFlow 없이 동작)"""
@@ -210,6 +222,7 @@ class PredictionService:
                         'model_type': xgb_record.model_type,
                         'version': xgb_record.model_version,
                         'test_score': xgb_record.test_score,
+                        'target': _record_target(xgb_record),
                     }
                     self.model_info = {
                         'id': xgb_record.id,
@@ -273,6 +286,7 @@ class PredictionService:
                         'id': xgb_long_record.id,
                         'version': xgb_long_record.model_version,
                         'test_score': xgb_long_record.test_score,
+                        'target': _record_target(xgb_long_record),
                     }
                     if xgb_long_record.notes:
                         try:
@@ -452,6 +466,7 @@ class PredictionService:
                 metadata = json.load(f)
                 self.feature_columns = metadata.get('feature_columns', [])
                 self.model_version = metadata.get('version', 'file')
+                self.xgb_info['target'] = metadata.get('target', 'price')
                 self.model_info = {
                     'model_name': metadata.get('model_name'),
                     'model_type': metadata.get('model_type'),
@@ -889,8 +904,19 @@ class PredictionService:
             xgb_model = self.xgb_model_long if long else self.xgb_model
             xgb_scaler = self.xgb_scaler_long if long else self.xgb_scaler
             X_scaled = xgb_scaler.transform(X)
-            predicted = xgb_model.predict(X_scaled)[0]
+            raw = float(xgb_model.predict(X_scaled)[0])
 
+            info = self.xgb_info_long if long else self.xgb_info
+            if info.get('target') == 'return':
+                # 수익률 모델: 현재가 × (1 + 예측 수익률). 비정상 값은 상한으로 제한
+                limit = MAX_RETURN_LONG if long else MAX_RETURN_SHORT
+                ret = float(np.clip(raw, -limit, limit))
+                if ret != raw:
+                    logger.warning(f"Abnormal XGBoost return {raw:.4f} → clipped to {ret:.4f}")
+                return float(current_price) * (1.0 + ret)
+
+            # 레거시 절대가격 모델
+            predicted = raw
             if predicted <= 0 or predicted > current_price * 2:
                 logger.warning(f"Abnormal XGBoost prediction: {predicted:.2f}, adjusting")
                 predicted = current_price * 1.01
