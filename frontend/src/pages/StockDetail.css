@@ -1910,268 +1910,580 @@
 }
 
 /* ===== Light Mode ===== */
-@media (prefers-color-scheme: light) {
-  .hint-neutral {
-    color: rgba(17, 24, 39, 0.45);
-    background: rgba(17, 24, 39, 0.06);
-  }
+/* ── 라이트 테마 (data-theme="light", ThemeContext에서 전환) ── */
+:where(:root[data-theme="light"]) .hint-neutral {
+  color: rgba(17, 24, 39, 0.45);
+  background: rgba(17, 24, 39, 0.06);
+}
 
-  .sd-stock-name { color: #111827; }
-  .sd-stock-code { color: rgba(17, 24, 39, 0.4); }
-  .sd-market-badge {
-    background: rgba(100, 108, 255, 0.1);
-    color: #4f46e5;
-  }
+:where(:root[data-theme="light"]) .sd-stock-name {
+  color: #111827;
+}
 
-  .sd-watchlist-btn {
-    color: rgba(17, 24, 39, 0.3);
-    border-color: rgba(17, 24, 39, 0.1);
-  }
-  .sd-watchlist-btn:hover {
-    color: #f59e0b;
-    border-color: rgba(245, 158, 11, 0.3);
-    background: rgba(245, 158, 11, 0.08);
-  }
-  .sd-watchlist-btn.active {
-    color: #f59e0b;
-    border-color: rgba(245, 158, 11, 0.3);
-  }
+:where(:root[data-theme="light"]) .sd-stock-code {
+  color: rgba(17, 24, 39, 0.4);
+}
 
-  .sd-current-price { color: #111827; }
-  .sd-current-price.price-up { color: #dc2626; }
-  .sd-current-price.price-down { color: #2563eb; }
-  .sd-change-row { color: rgba(17, 24, 39, 0.5); }
-  .sd-change-row.price-up { color: #dc2626; }
-  .sd-change-row.price-down { color: #2563eb; }
+:where(:root[data-theme="light"]) .sd-market-badge {
+  background: rgba(100, 108, 255, 0.1);
+  color: #4f46e5;
+}
 
-  .sd-metrics {
-    background: #f9fafb;
-    border-color: #e5e7eb;
-  }
-  .sd-metric-label { color: rgba(17, 24, 39, 0.45); }
-  .sd-metric-value { color: #111827; }
-  .sd-metric-divider { background: #e5e7eb; }
+:where(:root[data-theme="light"]) .sd-watchlist-btn {
+  color: rgba(17, 24, 39, 0.3);
+  border-color: rgba(17, 24, 39, 0.1);
+}
 
-  .sd-card {
-    background: #fff;
-    border-color: #e5e7eb;
-  }
-  .sd-card h2 { color: #111827; }
-  .sd-count { color: rgba(17, 24, 39, 0.35); }
+:where(:root[data-theme="light"]) .sd-watchlist-btn:hover {
+  color: #f59e0b;
+  border-color: rgba(245, 158, 11, 0.3);
+  background: rgba(245, 158, 11, 0.08);
+}
 
-  .sd-period-selector { background: #f3f4f6; }
-  .sd-period-selector button { color: rgba(17, 24, 39, 0.45); }
-  .sd-period-selector button:hover { color: rgba(17, 24, 39, 0.7); }
-  .sd-period-selector button.active { background: #4f46e5; color: #fff; }
+:where(:root[data-theme="light"]) .sd-watchlist-btn.active {
+  color: #f59e0b;
+  border-color: rgba(245, 158, 11, 0.3);
+}
 
-  .sd-info-row { border-bottom-color: #f3f4f6; }
-  .sd-info-key { color: rgba(17, 24, 39, 0.5); }
-  .sd-info-val { color: #111827; }
+:where(:root[data-theme="light"]) .sd-current-price {
+  color: #111827;
+}
 
-  .price-up { color: #dc2626 !important; }
-  .price-down { color: #2563eb !important; }
+:where(:root[data-theme="light"]) .sd-current-price.price-up {
+  color: #dc2626;
+}
 
-  .sd-pred-toggle-btn {
-    border-color: rgba(17, 24, 39, 0.12);
-    color: rgba(17, 24, 39, 0.45);
-  }
-  .sd-pred-toggle-btn:hover { color: rgba(17, 24, 39, 0.75); }
-  .sd-pred-toggle-btn.active {
-    background: rgba(79, 70, 229, 0.08);
-    border-color: rgba(79, 70, 229, 0.35);
-    color: #4f46e5;
-  }
+:where(:root[data-theme="light"]) .sd-current-price.price-down {
+  color: #2563eb;
+}
 
-  .sd-pred-hero {
-    border-bottom-color: rgba(17, 24, 39, 0.08);
-  }
-  .sd-skeleton-block { background: rgba(0, 0, 0, 0.07); }
-  .sd-pred-label { color: rgba(17, 24, 39, 0.4); }
-  .sd-pred-price { color: #111827; }
-  .sd-pred-date { color: rgba(17, 24, 39, 0.5); }
+:where(:root[data-theme="light"]) .sd-change-row {
+  color: rgba(17, 24, 39, 0.5);
+}
 
-  .sd-pred-badges {
-    background: rgba(0, 0, 0, 0.02);
-    border-color: #e5e7eb;
-  }
-  .sd-pred-badge-item + .sd-pred-badge-item {
-    border-left-color: #e5e7eb;
-  }
-  .sd-pred-badge-label { color: rgba(17, 24, 39, 0.4); }
+:where(:root[data-theme="light"]) .sd-change-row.price-up {
+  color: #dc2626;
+}
 
-  .sd-confidence-bar { background: #e5e7eb; }
-  .sd-confidence-text { color: #111827; }
+:where(:root[data-theme="light"]) .sd-change-row.price-down {
+  color: #2563eb;
+}
 
-  .sd-pred-details-btn {
-    background: rgba(79, 70, 229, 0.06);
-    border-color: rgba(79, 70, 229, 0.18);
-    color: #4f46e5;
-  }
-  .sd-pred-details-btn:hover,
-  .sd-pred-details-btn.active {
-    background: rgba(79, 70, 229, 0.1);
-    border-color: rgba(79, 70, 229, 0.3);
-  }
+:where(:root[data-theme="light"]) .sd-metrics {
+  background: #f9fafb;
+  border-color: #e5e7eb;
+}
 
-  .sd-detail-section {
-    background: #f9fafb;
-    border-color: #e5e7eb;
-  }
-  .sd-detail-title {
-    background: #f3f4f6;
-    border-bottom-color: #e5e7eb;
-    color: rgba(17, 24, 39, 0.5);
-  }
-  .sd-detail-model-info { border-bottom-color: #e5e7eb; }
-  .sd-detail-model-name { color: rgba(17, 24, 39, 0.55); }
-  .sd-detail-model-price { color: #111827; }
-  .sd-detail-label { color: rgba(17, 24, 39, 0.45); }
-  .sd-detail-value { color: #111827; }
-  .sd-detail-group { border-bottom-color: #e5e7eb; }
-  .sd-detail-group-label { color: rgba(17, 24, 39, 0.35); }
-  .sd-tip { background: rgba(0, 0, 0, 0.08); color: rgba(17, 24, 39, 0.4); }
-  .sd-tip-box { background: #fff; border-color: #e5e7eb; color: #374151; box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
-  .sd-tip-box::after { border-top-color: #e5e7eb; }
-  .sd-detail-ind-name { color: rgba(17, 24, 39, 0.5); }
-  .sd-detail-ind-val { color: #111827; }
-  .sd-detail-rsi-labels { color: rgba(17, 24, 39, 0.35); }
-  .sd-detail-rsi-num { color: #111827; }
-  .zone-neutral { background: rgba(0, 0, 0, 0.07); }
-  .signal-neutral { color: rgba(17, 24, 39, 0.4); }
-  .sd-detail-bb-track {
-    background: linear-gradient(to right,
-      rgba(59, 130, 246, 0.35) 0%,
-      rgba(0, 0, 0, 0.07) 20%,
-      rgba(0, 0, 0, 0.07) 80%,
-      rgba(239, 68, 68, 0.35) 100%
-    );
-  }
-  .sd-detail-factor { border-bottom-color: #e5e7eb; }
-  .sd-detail-factor-label { color: rgba(17, 24, 39, 0.7); }
-  .sd-detail-factor-weight { color: rgba(17, 24, 39, 0.35); }
-  .sd-detail-factor-extra {
-    color: rgba(17, 24, 39, 0.5);
-    background: rgba(0, 0, 0, 0.05);
-  }
-  .sd-detail-factor-bar { background: rgba(0, 0, 0, 0.07); }
-  .sd-detail-factor-center-line { background: rgba(0, 0, 0, 0.15); }
-  .sd-detail-total { border-top-color: rgba(17, 24, 39, 0.08); }
-  .sd-detail-total span:first-child { color: rgba(17, 24, 39, 0.55); }
-  .sd-detail-news-item { background: rgba(0, 0, 0, 0.03); }
+:where(:root[data-theme="light"]) .sd-metric-label {
+  color: rgba(17, 24, 39, 0.45);
+}
 
-  .sd-pred-disclaimer {
-    background: #f9fafb;
-    color: rgba(17, 24, 39, 0.4);
-    border-left-color: rgba(79, 70, 229, 0.2);
-  }
+:where(:root[data-theme="light"]) .sd-metric-value {
+  color: #111827;
+}
 
-  .sd-accuracy-section {
-    background: #f9fafb;
-    border-color: #e5e7eb;
-  }
-  .sd-accuracy-label { color: rgba(17, 24, 39, 0.45); }
-  .sd-accuracy-value { color: #111827; }
-  .sd-accuracy-history { border-top-color: #e5e7eb; }
-  .sd-accuracy-history-title { color: rgba(17, 24, 39, 0.4); }
-  .sd-accuracy-date { color: rgba(17, 24, 39, 0.45); }
-  .sd-accuracy-pred { color: rgba(17, 24, 39, 0.7); }
-  .sd-accuracy-actual { color: rgba(17, 24, 39, 0.7); }
-  .sd-accuracy-row:hover { background: rgba(0, 0, 0, 0.03); }
-  .sd-accuracy-empty { color: rgba(17, 24, 39, 0.35); }
+:where(:root[data-theme="light"]) .sd-metric-divider {
+  background: #e5e7eb;
+}
 
-  .sd-order-card { background: #fff; border-color: #e5e7eb; }
-  .sd-trade-tabs { border-bottom-color: #e5e7eb; }
-  .sd-trade-tab { background: #fafafa; color: rgba(17, 24, 39, 0.4); }
-  .sd-trade-tab:first-child { border-right-color: #e5e7eb; }
-  .sd-trade-tab:hover { background: #f3f4f6; color: rgba(17, 24, 39, 0.7); }
-  .sd-trade-tab.buy.active { background: rgba(220, 38, 38, 0.06); color: #dc2626; }
-  .sd-trade-tab.sell.active { background: rgba(37, 99, 235, 0.06); color: #2563eb; }
+:where(:root[data-theme="light"]) .sd-card {
+  background: #fff;
+  border-color: #e5e7eb;
+}
 
-  .sd-order-type-tabs { background: #f3f4f6; }
-  .sd-order-type-tab { color: rgba(17, 24, 39, 0.45); }
-  .sd-order-type-tab:hover { color: rgba(17, 24, 39, 0.7); }
-  .sd-order-type-tab.active { background: rgba(79, 70, 229, 0.15); color: #4f46e5; }
+:where(:root[data-theme="light"]) .sd-card h2 {
+  color: #111827;
+}
 
-  .sd-price-input {
-    background: #f9fafb;
-    border-color: #e5e7eb;
-    color: #111827;
-  }
-  .sd-price-input::placeholder { color: rgba(17, 24, 39, 0.3); }
-  .sd-price-input:focus { border-color: #4f46e5; }
+:where(:root[data-theme="light"]) .sd-count {
+  color: rgba(17, 24, 39, 0.35);
+}
 
-  .sd-quantity-control { background: #f9fafb; border-color: #e5e7eb; }
-  .sd-qty-btn { background: #e5e7eb; color: #374151; }
-  .sd-qty-btn:hover { background: #d1d5db; color: #111827; }
-  .sd-qty-btn:active { background: #c4c8cf; }
-  .sd-quantity-control input { color: #111827; }
+:where(:root[data-theme="light"]) .sd-period-selector {
+  background: #f3f4f6;
+}
 
-  .sd-qty-preset { background: #f3f4f6; border-color: #e5e7eb; color: rgba(17, 24, 39, 0.55); }
-  .sd-qty-preset:hover { background: #e5e7eb; color: #111827; border-color: #d1d5db; }
+:where(:root[data-theme="light"]) .sd-period-selector button {
+  color: rgba(17, 24, 39, 0.45);
+}
 
-  .sd-trade-total-value { color: #111827; }
-  .sd-trade-btn.buy { background: #dc2626; }
-  .sd-trade-btn.sell { background: #2563eb; }
+:where(:root[data-theme="light"]) .sd-period-selector button:hover {
+  color: rgba(17, 24, 39, 0.7);
+}
 
-  .trend-neutral {
-    background: rgba(107, 114, 128, 0.1);
-    color: #4b5563;
-    border-color: rgba(107, 114, 128, 0.2);
-  }
+:where(:root[data-theme="light"]) .sd-period-selector button.active {
+  background: #4f46e5; color: #fff;
+}
 
-  .sd-news-item:hover { background: #f9fafb; }
-  .sd-news-title { color: #111827; }
-  .sd-news-summary { color: rgba(17, 24, 39, 0.5); }
-  .sd-news-source { color: #4f46e5; }
-  .sd-news-time { color: rgba(17, 24, 39, 0.35); }
-  .sd-news-thumb { background: #f3f4f6; }
+:where(:root[data-theme="light"]) .sd-info-row {
+  border-bottom-color: #f3f4f6;
+}
 
-  .sd-comment-input {
-    background: #f9fafb;
-    border-color: #e5e7eb;
-    color: #111827;
-  }
-  .sd-comment-input:focus { border-color: #4f46e5; }
-  .sd-comment-input::placeholder { color: rgba(17, 24, 39, 0.3); }
-  .sd-char-count { color: rgba(17, 24, 39, 0.3); }
+:where(:root[data-theme="light"]) .sd-info-key {
+  color: rgba(17, 24, 39, 0.5);
+}
 
-  .sd-login-prompt {
-    color: rgba(17, 24, 39, 0.4);
-    background: #f9fafb;
-    border-color: #e5e7eb;
-  }
+:where(:root[data-theme="light"]) .sd-info-val {
+  color: #111827;
+}
 
-  .sd-comment:hover { background: #f9fafb; }
-  .sd-comment-author { color: #111827; }
-  .sd-comment-time { color: rgba(17, 24, 39, 0.3); }
-  .sd-comment-edited { color: rgba(17, 24, 39, 0.25); }
-  .sd-comment-body { color: rgba(17, 24, 39, 0.7); }
+:where(:root[data-theme="light"]) .price-up {
+  color: #dc2626 !important;
+}
 
-  .sd-btn-text.edit { color: #4f46e5; }
-  .sd-btn-text.delete { color: #dc2626; }
+:where(:root[data-theme="light"]) .price-down {
+  color: #2563eb !important;
+}
 
-  .sd-btn-ghost {
-    background: #f3f4f6;
-    color: rgba(17, 24, 39, 0.6);
-  }
-  .sd-btn-ghost:hover { background: #e5e7eb; }
+:where(:root[data-theme="light"]) .sd-pred-toggle-btn {
+  border-color: rgba(17, 24, 39, 0.12);
+  color: rgba(17, 24, 39, 0.45);
+}
 
-  .sd-empty { color: rgba(17, 24, 39, 0.35); }
-  .sd-loading-text { color: rgba(17, 24, 39, 0.35); }
+:where(:root[data-theme="light"]) .sd-pred-toggle-btn:hover {
+  color: rgba(17, 24, 39, 0.75);
+}
 
-  .sd-more-btn {
-    background: #f9fafb;
-    border-color: #e5e7eb;
-    color: rgba(17, 24, 39, 0.5);
-  }
-  .sd-more-btn:hover {
-    background: #f3f4f6;
-    color: rgba(17, 24, 39, 0.7);
-  }
+:where(:root[data-theme="light"]) .sd-pred-toggle-btn.active {
+  background: rgba(79, 70, 229, 0.08);
+  border-color: rgba(79, 70, 229, 0.35);
+  color: #4f46e5;
+}
 
-  .sd-loading { color: rgba(17, 24, 39, 0.4); }
-  .sd-loading-spinner {
-    border-color: #e5e7eb;
-    border-top-color: #4f46e5;
-  }
+:where(:root[data-theme="light"]) .sd-pred-hero {
+  border-bottom-color: rgba(17, 24, 39, 0.08);
+}
+
+:where(:root[data-theme="light"]) .sd-skeleton-block {
+  background: rgba(0, 0, 0, 0.07);
+}
+
+:where(:root[data-theme="light"]) .sd-pred-label {
+  color: rgba(17, 24, 39, 0.4);
+}
+
+:where(:root[data-theme="light"]) .sd-pred-price {
+  color: #111827;
+}
+
+:where(:root[data-theme="light"]) .sd-pred-date {
+  color: rgba(17, 24, 39, 0.5);
+}
+
+:where(:root[data-theme="light"]) .sd-pred-badges {
+  background: rgba(0, 0, 0, 0.02);
+  border-color: #e5e7eb;
+}
+
+:where(:root[data-theme="light"]) .sd-pred-badge-item + .sd-pred-badge-item {
+  border-left-color: #e5e7eb;
+}
+
+:where(:root[data-theme="light"]) .sd-pred-badge-label {
+  color: rgba(17, 24, 39, 0.4);
+}
+
+:where(:root[data-theme="light"]) .sd-confidence-bar {
+  background: #e5e7eb;
+}
+
+:where(:root[data-theme="light"]) .sd-confidence-text {
+  color: #111827;
+}
+
+:where(:root[data-theme="light"]) .sd-pred-details-btn {
+  background: rgba(79, 70, 229, 0.06);
+  border-color: rgba(79, 70, 229, 0.18);
+  color: #4f46e5;
+}
+
+:where(:root[data-theme="light"]) .sd-pred-details-btn:hover,
+:where(:root[data-theme="light"]) .sd-pred-details-btn.active {
+  background: rgba(79, 70, 229, 0.1);
+  border-color: rgba(79, 70, 229, 0.3);
+}
+
+:where(:root[data-theme="light"]) .sd-detail-section {
+  background: #f9fafb;
+  border-color: #e5e7eb;
+}
+
+:where(:root[data-theme="light"]) .sd-detail-title {
+  background: #f3f4f6;
+  border-bottom-color: #e5e7eb;
+  color: rgba(17, 24, 39, 0.5);
+}
+
+:where(:root[data-theme="light"]) .sd-detail-model-info {
+  border-bottom-color: #e5e7eb;
+}
+
+:where(:root[data-theme="light"]) .sd-detail-model-name {
+  color: rgba(17, 24, 39, 0.55);
+}
+
+:where(:root[data-theme="light"]) .sd-detail-model-price {
+  color: #111827;
+}
+
+:where(:root[data-theme="light"]) .sd-detail-label {
+  color: rgba(17, 24, 39, 0.45);
+}
+
+:where(:root[data-theme="light"]) .sd-detail-value {
+  color: #111827;
+}
+
+:where(:root[data-theme="light"]) .sd-detail-group {
+  border-bottom-color: #e5e7eb;
+}
+
+:where(:root[data-theme="light"]) .sd-detail-group-label {
+  color: rgba(17, 24, 39, 0.35);
+}
+
+:where(:root[data-theme="light"]) .sd-tip {
+  background: rgba(0, 0, 0, 0.08); color: rgba(17, 24, 39, 0.4);
+}
+
+:where(:root[data-theme="light"]) .sd-tip-box {
+  background: #fff; border-color: #e5e7eb; color: #374151; box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+}
+
+:where(:root[data-theme="light"]) .sd-tip-box::after {
+  border-top-color: #e5e7eb;
+}
+
+:where(:root[data-theme="light"]) .sd-detail-ind-name {
+  color: rgba(17, 24, 39, 0.5);
+}
+
+:where(:root[data-theme="light"]) .sd-detail-ind-val {
+  color: #111827;
+}
+
+:where(:root[data-theme="light"]) .sd-detail-rsi-labels {
+  color: rgba(17, 24, 39, 0.35);
+}
+
+:where(:root[data-theme="light"]) .sd-detail-rsi-num {
+  color: #111827;
+}
+
+:where(:root[data-theme="light"]) .zone-neutral {
+  background: rgba(0, 0, 0, 0.07);
+}
+
+:where(:root[data-theme="light"]) .signal-neutral {
+  color: rgba(17, 24, 39, 0.4);
+}
+
+:where(:root[data-theme="light"]) .sd-detail-bb-track {
+  background: linear-gradient(to right,
+  rgba(59, 130, 246, 0.35) 0%,
+  rgba(0, 0, 0, 0.07) 20%,
+  rgba(0, 0, 0, 0.07) 80%,
+  rgba(239, 68, 68, 0.35) 100%
+  );
+}
+
+:where(:root[data-theme="light"]) .sd-detail-factor {
+  border-bottom-color: #e5e7eb;
+}
+
+:where(:root[data-theme="light"]) .sd-detail-factor-label {
+  color: rgba(17, 24, 39, 0.7);
+}
+
+:where(:root[data-theme="light"]) .sd-detail-factor-weight {
+  color: rgba(17, 24, 39, 0.35);
+}
+
+:where(:root[data-theme="light"]) .sd-detail-factor-extra {
+  color: rgba(17, 24, 39, 0.5);
+  background: rgba(0, 0, 0, 0.05);
+}
+
+:where(:root[data-theme="light"]) .sd-detail-factor-bar {
+  background: rgba(0, 0, 0, 0.07);
+}
+
+:where(:root[data-theme="light"]) .sd-detail-factor-center-line {
+  background: rgba(0, 0, 0, 0.15);
+}
+
+:where(:root[data-theme="light"]) .sd-detail-total {
+  border-top-color: rgba(17, 24, 39, 0.08);
+}
+
+:where(:root[data-theme="light"]) .sd-detail-total span:first-child {
+  color: rgba(17, 24, 39, 0.55);
+}
+
+:where(:root[data-theme="light"]) .sd-detail-news-item {
+  background: rgba(0, 0, 0, 0.03);
+}
+
+:where(:root[data-theme="light"]) .sd-pred-disclaimer {
+  background: #f9fafb;
+  color: rgba(17, 24, 39, 0.4);
+  border-left-color: rgba(79, 70, 229, 0.2);
+}
+
+:where(:root[data-theme="light"]) .sd-accuracy-section {
+  background: #f9fafb;
+  border-color: #e5e7eb;
+}
+
+:where(:root[data-theme="light"]) .sd-accuracy-label {
+  color: rgba(17, 24, 39, 0.45);
+}
+
+:where(:root[data-theme="light"]) .sd-accuracy-value {
+  color: #111827;
+}
+
+:where(:root[data-theme="light"]) .sd-accuracy-history {
+  border-top-color: #e5e7eb;
+}
+
+:where(:root[data-theme="light"]) .sd-accuracy-history-title {
+  color: rgba(17, 24, 39, 0.4);
+}
+
+:where(:root[data-theme="light"]) .sd-accuracy-date {
+  color: rgba(17, 24, 39, 0.45);
+}
+
+:where(:root[data-theme="light"]) .sd-accuracy-pred {
+  color: rgba(17, 24, 39, 0.7);
+}
+
+:where(:root[data-theme="light"]) .sd-accuracy-actual {
+  color: rgba(17, 24, 39, 0.7);
+}
+
+:where(:root[data-theme="light"]) .sd-accuracy-row:hover {
+  background: rgba(0, 0, 0, 0.03);
+}
+
+:where(:root[data-theme="light"]) .sd-accuracy-empty {
+  color: rgba(17, 24, 39, 0.35);
+}
+
+:where(:root[data-theme="light"]) .sd-order-card {
+  background: #fff; border-color: #e5e7eb;
+}
+
+:where(:root[data-theme="light"]) .sd-trade-tabs {
+  border-bottom-color: #e5e7eb;
+}
+
+:where(:root[data-theme="light"]) .sd-trade-tab {
+  background: #fafafa; color: rgba(17, 24, 39, 0.4);
+}
+
+:where(:root[data-theme="light"]) .sd-trade-tab:first-child {
+  border-right-color: #e5e7eb;
+}
+
+:where(:root[data-theme="light"]) .sd-trade-tab:hover {
+  background: #f3f4f6; color: rgba(17, 24, 39, 0.7);
+}
+
+:where(:root[data-theme="light"]) .sd-trade-tab.buy.active {
+  background: rgba(220, 38, 38, 0.06); color: #dc2626;
+}
+
+:where(:root[data-theme="light"]) .sd-trade-tab.sell.active {
+  background: rgba(37, 99, 235, 0.06); color: #2563eb;
+}
+
+:where(:root[data-theme="light"]) .sd-order-type-tabs {
+  background: #f3f4f6;
+}
+
+:where(:root[data-theme="light"]) .sd-order-type-tab {
+  color: rgba(17, 24, 39, 0.45);
+}
+
+:where(:root[data-theme="light"]) .sd-order-type-tab:hover {
+  color: rgba(17, 24, 39, 0.7);
+}
+
+:where(:root[data-theme="light"]) .sd-order-type-tab.active {
+  background: rgba(79, 70, 229, 0.15); color: #4f46e5;
+}
+
+:where(:root[data-theme="light"]) .sd-price-input {
+  background: #f9fafb;
+  border-color: #e5e7eb;
+  color: #111827;
+}
+
+:where(:root[data-theme="light"]) .sd-price-input::placeholder {
+  color: rgba(17, 24, 39, 0.3);
+}
+
+:where(:root[data-theme="light"]) .sd-price-input:focus {
+  border-color: #4f46e5;
+}
+
+:where(:root[data-theme="light"]) .sd-quantity-control {
+  background: #f9fafb; border-color: #e5e7eb;
+}
+
+:where(:root[data-theme="light"]) .sd-qty-btn {
+  background: #e5e7eb; color: #374151;
+}
+
+:where(:root[data-theme="light"]) .sd-qty-btn:hover {
+  background: #d1d5db; color: #111827;
+}
+
+:where(:root[data-theme="light"]) .sd-qty-btn:active {
+  background: #c4c8cf;
+}
+
+:where(:root[data-theme="light"]) .sd-quantity-control input {
+  color: #111827;
+}
+
+:where(:root[data-theme="light"]) .sd-qty-preset {
+  background: #f3f4f6; border-color: #e5e7eb; color: rgba(17, 24, 39, 0.55);
+}
+
+:where(:root[data-theme="light"]) .sd-qty-preset:hover {
+  background: #e5e7eb; color: #111827; border-color: #d1d5db;
+}
+
+:where(:root[data-theme="light"]) .sd-trade-total-value {
+  color: #111827;
+}
+
+:where(:root[data-theme="light"]) .sd-trade-btn.buy {
+  background: #dc2626;
+}
+
+:where(:root[data-theme="light"]) .sd-trade-btn.sell {
+  background: #2563eb;
+}
+
+:where(:root[data-theme="light"]) .trend-neutral {
+  background: rgba(107, 114, 128, 0.1);
+  color: #4b5563;
+  border-color: rgba(107, 114, 128, 0.2);
+}
+
+:where(:root[data-theme="light"]) .sd-news-item:hover {
+  background: #f9fafb;
+}
+
+:where(:root[data-theme="light"]) .sd-news-title {
+  color: #111827;
+}
+
+:where(:root[data-theme="light"]) .sd-news-summary {
+  color: rgba(17, 24, 39, 0.5);
+}
+
+:where(:root[data-theme="light"]) .sd-news-source {
+  color: #4f46e5;
+}
+
+:where(:root[data-theme="light"]) .sd-news-time {
+  color: rgba(17, 24, 39, 0.35);
+}
+
+:where(:root[data-theme="light"]) .sd-news-thumb {
+  background: #f3f4f6;
+}
+
+:where(:root[data-theme="light"]) .sd-comment-input {
+  background: #f9fafb;
+  border-color: #e5e7eb;
+  color: #111827;
+}
+
+:where(:root[data-theme="light"]) .sd-comment-input:focus {
+  border-color: #4f46e5;
+}
+
+:where(:root[data-theme="light"]) .sd-comment-input::placeholder {
+  color: rgba(17, 24, 39, 0.3);
+}
+
+:where(:root[data-theme="light"]) .sd-char-count {
+  color: rgba(17, 24, 39, 0.3);
+}
+
+:where(:root[data-theme="light"]) .sd-login-prompt {
+  color: rgba(17, 24, 39, 0.4);
+  background: #f9fafb;
+  border-color: #e5e7eb;
+}
+
+:where(:root[data-theme="light"]) .sd-comment:hover {
+  background: #f9fafb;
+}
+
+:where(:root[data-theme="light"]) .sd-comment-author {
+  color: #111827;
+}
+
+:where(:root[data-theme="light"]) .sd-comment-time {
+  color: rgba(17, 24, 39, 0.3);
+}
+
+:where(:root[data-theme="light"]) .sd-comment-edited {
+  color: rgba(17, 24, 39, 0.25);
+}
+
+:where(:root[data-theme="light"]) .sd-comment-body {
+  color: rgba(17, 24, 39, 0.7);
+}
+
+:where(:root[data-theme="light"]) .sd-btn-text.edit {
+  color: #4f46e5;
+}
+
+:where(:root[data-theme="light"]) .sd-btn-text.delete {
+  color: #dc2626;
+}
+
+:where(:root[data-theme="light"]) .sd-btn-ghost {
+  background: #f3f4f6;
+  color: rgba(17, 24, 39, 0.6);
+}
+
+:where(:root[data-theme="light"]) .sd-btn-ghost:hover {
+  background: #e5e7eb;
+}
+
+:where(:root[data-theme="light"]) .sd-empty {
+  color: rgba(17, 24, 39, 0.35);
+}
+
+:where(:root[data-theme="light"]) .sd-loading-text {
+  color: rgba(17, 24, 39, 0.35);
+}
+
+:where(:root[data-theme="light"]) .sd-more-btn {
+  background: #f9fafb;
+  border-color: #e5e7eb;
+  color: rgba(17, 24, 39, 0.5);
+}
+
+:where(:root[data-theme="light"]) .sd-more-btn:hover {
+  background: #f3f4f6;
+  color: rgba(17, 24, 39, 0.7);
+}
+
+:where(:root[data-theme="light"]) .sd-loading {
+  color: rgba(17, 24, 39, 0.4);
+}
+
+:where(:root[data-theme="light"]) .sd-loading-spinner {
+  border-color: #e5e7eb;
+  border-top-color: #4f46e5;
 }

@@ -9,7 +9,7 @@
   line-height: 1.5;
   font-weight: 400;
 
-  color-scheme: light dark;
+  color-scheme: dark;
   color: rgba(255, 255, 255, 0.87);
   background-color: #0a0a0a;
 
@@ -67,25 +67,25 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #111827;
-    background-color: #f9fafb;
-  }
+/* ── 라이트 테마 (data-theme="light", ThemeContext에서 전환) ── */
+:root:where([data-theme="light"]) {
+  color-scheme: light;
+  color: #111827;
+  background-color: #f9fafb;
+}
 
-  a {
-    color: #4f46e5;
-  }
+:where(:root[data-theme="light"]) a {
+  color: #4f46e5;
+}
 
-  a:hover {
-    color: #4338ca;
-  }
+:where(:root[data-theme="light"]) a:hover {
+  color: #4338ca;
+}
 
-  button {
-    background-color: #f3f4f6;
-  }
+:where(:root[data-theme="light"]) button {
+  background-color: #f3f4f6;
+}
 
-  button:hover {
-    border-color: #e5e7eb;
-  }
+:where(:root[data-theme="light"]) button:hover {
+  border-color: #e5e7eb;
 }

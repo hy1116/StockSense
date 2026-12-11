@@ -109,3 +109,42 @@
   display: flex;
   gap: 0.25rem;
 }
+
+/* ── 라이트 테마 ── */
+:where(:root[data-theme="light"]) .pa-select,
+:where(:root[data-theme="light"]) .pa-input {
+  background: #ffffff;
+  border-color: #e5e7eb;
+  color: #111827;
+}
+
+:where(:root[data-theme="light"]) .pa-select option {
+  background: #ffffff;
+}
+
+:where(:root[data-theme="light"]) .pa-unit,
+:where(:root[data-theme="light"]) .pa-hint,
+:where(:root[data-theme="light"]) .pa-item-status {
+  color: rgba(17, 24, 39, 0.45);
+}
+
+:where(:root[data-theme="light"]) .pa-error {
+  color: #dc2626;
+}
+
+:where(:root[data-theme="light"]) .pa-item {
+  background: #f9fafb;
+  border-color: #e5e7eb;
+}
+
+:where(:root[data-theme="light"]) .pa-item.triggered {
+  border-color: rgba(79, 70, 229, 0.35);
+}
+
+:where(:root[data-theme="light"]) .pa-item-cond {
+  color: #111827;
+}
+
+:where(:root[data-theme="light"]) .pa-item-status.triggered {
+  color: #4f46e5;
+}

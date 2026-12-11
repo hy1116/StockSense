@@ -596,7 +596,7 @@ function Home() {
             <div className="empty-holdings">
               <div className="empty-icon">{'\u2606'}</div>
               <p>관심종목이 없습니다</p>
-              <p style={{fontSize: '0.8rem', color: 'rgba(255,255,255,0.3)', marginTop: '0.5rem'}}>
+              <p className="empty-hint">
                 종목 상세에서 ☆ 버튼을 눌러 추가해보세요
               </p>
             </div>

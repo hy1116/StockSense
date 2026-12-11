@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { getNewsSentimentTrend } from '../services/api'
+import { useTheme } from '../contexts/ThemeContext'
 import './NewsSentimentTrend.css'
 
 // 국내 증시 관례: 상승/긍정 = 빨강, 하락/부정 = 파랑, 중립 = 회색 (diverging 중간값)
@@ -9,7 +10,11 @@ const SERIES = [
   { key: 'neutral', label: '중립', color: '#6b7280' },
   { key: 'positive', label: '긍정', color: '#ef4444' },
 ]
-const SURFACE = '#141414'
+// 테마별 차트 잉크 (막대 사이 2px 간격은 카드 배경색 선으로 표현)
+const INK = {
+  dark: { surface: '#141414', grid: 'rgba(255,255,255,0.05)', tick: 'rgba(255,255,255,0.45)', legend: 'rgba(255,255,255,0.6)', cursor: 'rgba(255,255,255,0.04)' },
+  light: { surface: '#ffffff', grid: 'rgba(17,24,39,0.08)', tick: 'rgba(17,24,39,0.5)', legend: 'rgba(17,24,39,0.65)', cursor: 'rgba(17,24,39,0.04)' },
+}
 const DAYS = 14
 
 const formatDay = (iso) => {
@@ -36,6 +41,8 @@ function TrendTooltip({ active, payload, label }) {
 }
 
 function NewsSentimentTrend({ stockCode }) {
+  const { theme } = useTheme()
+  const ink = INK[theme] || INK.dark
   const { data, isLoading, isError } = useQuery({
     queryKey: ['newsSentimentTrend', stockCode, DAYS],
     queryFn: () => getNewsSentimentTrend(stockCode, DAYS),
@@ -69,10 +76,10 @@ function NewsSentimentTrend({ stockCode }) {
       <div className="nst-chart" role="img" aria-label={`최근 ${DAYS}일 뉴스 감성: 긍정 ${totals.positive}건, 중립 ${totals.neutral}건, 부정 ${totals.negative}건`}>
         <ResponsiveContainer width="100%" height={160}>
           <BarChart data={rows} margin={{ top: 4, right: 4, bottom: 0, left: -24 }} barCategoryGap="25%">
-            <CartesianGrid vertical={false} stroke="rgba(255,255,255,0.05)" />
+            <CartesianGrid vertical={false} stroke={ink.grid} />
             <XAxis
               dataKey="day"
-              tick={{ fill: 'rgba(255,255,255,0.45)', fontSize: 11 }}
+              tick={{ fill: ink.tick, fontSize: 11 }}
               axisLine={false}
               tickLine={false}
               interval="preserveStartEnd"
@@ -80,15 +87,15 @@ function NewsSentimentTrend({ stockCode }) {
             />
             <YAxis
               allowDecimals={false}
-              tick={{ fill: 'rgba(255,255,255,0.45)', fontSize: 11 }}
+              tick={{ fill: ink.tick, fontSize: 11 }}
               axisLine={false}
               tickLine={false}
             />
-            <Tooltip content={<TrendTooltip />} cursor={{ fill: 'rgba(255,255,255,0.04)' }} />
+            <Tooltip content={<TrendTooltip />} cursor={{ fill: ink.cursor }} />
             <Legend
               iconType="circle"
               iconSize={8}
-              wrapperStyle={{ fontSize: 12, color: 'rgba(255,255,255,0.6)' }}
+              wrapperStyle={{ fontSize: 12, color: ink.legend }}
             />
             {SERIES.map((s, i) => (
               <Bar
@@ -97,7 +104,7 @@ function NewsSentimentTrend({ stockCode }) {
                 name={s.label}
                 stackId="sentiment"
                 fill={s.color}
-                stroke={SURFACE}
+                stroke={ink.surface}
                 strokeWidth={2}
                 radius={i === SERIES.length - 1 ? [4, 4, 0, 0] : 0}
                 isAnimationActive={false}

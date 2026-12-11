@@ -70,3 +70,35 @@
   font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
+
+/* ── 라이트 테마 ── */
+:where(:root[data-theme="light"]) .nst {
+  border-bottom-color: #e5e7eb;
+}
+
+:where(:root[data-theme="light"]) .nst-title {
+  color: rgba(17, 24, 39, 0.7);
+}
+
+:where(:root[data-theme="light"]) .nst-summary {
+  color: rgba(17, 24, 39, 0.5);
+}
+
+:where(:root[data-theme="light"]) .nst-summary b {
+  color: #111827;
+}
+
+:where(:root[data-theme="light"]) .nst-skeleton {
+  background: #f3f4f6;
+}
+
+:where(:root[data-theme="light"]) .nst-tooltip {
+  background: #ffffff;
+  border-color: #e5e7eb;
+  color: #111827;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+:where(:root[data-theme="light"]) .nst-tooltip-title {
+  color: rgba(17, 24, 39, 0.55);
+}

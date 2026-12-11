@@ -2,6 +2,7 @@ import { useParams } from 'react-router-dom'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../contexts/AuthContext'
+import { useTheme } from '../contexts/ThemeContext'
 import { getStockDetail, getStockChart, getStockPrediction, getStockAIOpinion, getComments, createComment, updateComment, deleteComment, getStockNews, buyStock, sellStock, getPredictionAccuracy, checkWatchlist, addToWatchlist, removeFromWatchlist } from '../services/api'
 import { createChart } from 'lightweight-charts'
 import ReactMarkdown from 'react-markdown'
@@ -14,6 +15,7 @@ import './StockDetail.css'
 function StockDetail() {
   const { symbol } = useParams()
   const { isLoggedIn, user } = useAuth()
+  const { isDark } = useTheme()
   const queryClient = useQueryClient()
   const [stockData, setStockData] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -449,13 +451,13 @@ function StockDetail() {
         fontSize: 11,
       },
       grid: {
-        vertLines: { color: 'rgba(255,255,255,0.04)' },
-        horzLines: { color: 'rgba(255,255,255,0.04)' },
+        vertLines: { color: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(17,24,39,0.06)' },
+        horzLines: { color: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(17,24,39,0.06)' },
       },
       crosshair: {
         mode: 1,
-        vertLine: { color: 'rgba(255,255,255,0.15)', width: 1, style: 2 },
-        horzLine: { color: 'rgba(255,255,255,0.15)', width: 1, style: 2 },
+        vertLine: { color: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(17,24,39,0.25)', width: 1, style: 2 },
+        horzLine: { color: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(17,24,39,0.25)', width: 1, style: 2 },
       },
       rightPriceScale: {
         borderVisible: false,
@@ -570,7 +572,7 @@ function StockDetail() {
         volumeSeriesRef.current = null
       }
     }
-  }, [stockData, period, chartCandles])
+  }, [stockData, period, chartCandles, isDark])
 
   // 차트 초기화
   useEffect(() => {
@@ -592,13 +594,13 @@ function StockDetail() {
         && (a.condition === 'above' || a.condition === 'below'))
       .map(a => series.createPriceLine({
         price: a.target_price,
-        color: '#a5a9ff',
+        color: isDark ? '#a5a9ff' : '#4f46e5',
         lineWidth: 1,
         lineStyle: 2,
         axisLabelVisible: true,
         title: a.condition === 'above' ? '알림 ▲' : '알림 ▼',
       }))
-  }, [priceAlerts, symbol, initChart])
+  }, [priceAlerts, symbol, initChart, isDark])
 
   // 장 운영 시간 체크 함수 (KST 09:00 ~ 15:30)
   const isMarketOpen = () => {

@@ -790,269 +790,296 @@
 }
 
 /* ===== Light Mode Support ===== */
-@media (prefers-color-scheme: light) {
-  /* asset-hero 텍스트 (흰색 계열 → 다크 계열) */
-  .asset-hero-label {
-    color: rgba(17, 24, 39, 0.45);
-  }
-  .refresh-button {
-    color: rgba(17, 24, 39, 0.4);
-  }
-  .refresh-button:hover {
-    color: rgba(17, 24, 39, 0.7);
-    background: rgba(17, 24, 39, 0.06);
-  }
-  .hero p {
-    color: rgba(17, 24, 39, 0.5);
-  }
-  .loading {
-    color: rgba(17, 24, 39, 0.4);
-  }
-  /* 보유종목 탭 items */
-  .holdings-item .stock-name { color: #111827; }
-  .holdings-item .stock-code { color: rgba(17, 24, 39, 0.4); }
-  .holdings-item .col-price  { color: #111827; }
+/* ── 라이트 테마 (data-theme="light", ThemeContext에서 전환) ── */
+/* asset-hero 텍스트 (흰색 계열 → 다크 계열) */
+:where(:root[data-theme="light"]) .asset-hero-label {
+  color: rgba(17, 24, 39, 0.45);
+}
 
-  .search-form {
-    background: #f3f4f6;
-    border-color: #e5e7eb;
-  }
+:where(:root[data-theme="light"]) .refresh-button {
+  color: rgba(17, 24, 39, 0.4);
+}
 
-  .search-form:focus-within {
-    border-color: #4f46e5;
-  }
+:where(:root[data-theme="light"]) .refresh-button:hover {
+  color: rgba(17, 24, 39, 0.7);
+  background: rgba(17, 24, 39, 0.06);
+}
 
-  .search-input {
-    color: #111827;
-  }
+:where(:root[data-theme="light"]) .hero p {
+  color: rgba(17, 24, 39, 0.5);
+}
 
-  .search-input::placeholder {
-    color: rgba(17, 24, 39, 0.3);
-  }
-  .asset-hero-header{
-    color: #11182766;
-  }
-  .asset-hero-price {
-    color: #111827;
-  }
+:where(:root[data-theme="light"]) .loading {
+  color: rgba(17, 24, 39, 0.4);
+}
 
-  .asset-hero-unit {
-    color: #111827;
-  }
+/* 보유종목 탭 items */
+:where(:root[data-theme="light"]) .holdings-item .stock-name {
+  color: #111827;
+}
 
-  .asset-hero-change.price-up {
-    color: #dc2626;
-  }
+:where(:root[data-theme="light"]) .holdings-item .stock-code {
+  color: rgba(17, 24, 39, 0.4);
+}
 
-  .asset-hero-change.price-down {
-    color: #2563eb;
-  }
+:where(:root[data-theme="light"]) .holdings-item .col-price {
+  color: #111827;
+}
 
-  .asset-hero-sub {
-    color: rgba(17, 24, 39, 0.4);
-  }
+:where(:root[data-theme="light"]) .search-form {
+  background: #f3f4f6;
+  border-color: #e5e7eb;
+}
 
-  .asset-hero-toggle {
-    background: #f3f4f6;
-    border-color: #e5e7eb;
-    color: rgba(17, 24, 39, 0.5);
-  }
+:where(:root[data-theme="light"]) .search-form:focus-within {
+  border-color: #4f46e5;
+}
 
-  .asset-hero-toggle:hover {
-    background: #e5e7eb;
-    color: rgba(17, 24, 39, 0.7);
-  }
+:where(:root[data-theme="light"]) .search-input {
+  color: #111827;
+}
 
-  .asset-arrow {
-    color: rgba(17, 24, 39, 0.35);
-  }
+:where(:root[data-theme="light"]) .search-input::placeholder {
+  color: rgba(17, 24, 39, 0.3);
+}
 
-  .asset-detail {
-    background: #f9fafb;
-    border-color: #e5e7eb;
-  }
+:where(:root[data-theme="light"]) .asset-hero-header {
+  color: #11182766;
+}
 
-  .asset-detail-row {
-    border-bottom-color: #e5e7eb;
-  }
+:where(:root[data-theme="light"]) .asset-hero-price {
+  color: #111827;
+}
 
-  .asset-detail-label {
-    color: rgba(17, 24, 39, 0.45);
-  }
+:where(:root[data-theme="light"]) .asset-hero-unit {
+  color: #111827;
+}
 
-  .asset-detail-value {
-    color: #111827;
-  }
+:where(:root[data-theme="light"]) .asset-hero-change.price-up {
+  color: #dc2626;
+}
 
-  .stock-list {
-    background: #fff;
-    border-color: #e5e7eb;
-  }
+:where(:root[data-theme="light"]) .asset-hero-change.price-down {
+  color: #2563eb;
+}
 
-  .stock-list-header {
-    color: rgba(17, 24, 39, 0.45);
-    border-bottom-color: #e5e7eb;
-  }
+:where(:root[data-theme="light"]) .asset-hero-sub {
+  color: rgba(17, 24, 39, 0.4);
+}
 
-  .stock-list-item {
-    border-color: #f3f4f6;
-  }
+:where(:root[data-theme="light"]) .asset-hero-toggle {
+  background: #f3f4f6;
+  border-color: #e5e7eb;
+  color: rgba(17, 24, 39, 0.5);
+}
 
-  .stock-list-item:hover {
-    background: #f9fafb;
-  }
+:where(:root[data-theme="light"]) .asset-hero-toggle:hover {
+  background: #e5e7eb;
+  color: rgba(17, 24, 39, 0.7);
+}
 
-  .stock-name {
-    color: #111827;
-  }
+:where(:root[data-theme="light"]) .asset-arrow {
+  color: rgba(17, 24, 39, 0.35);
+}
 
-  .stock-code {
-    color: rgba(17, 24, 39, 0.4);
-  }
+:where(:root[data-theme="light"]) .asset-detail {
+  background: #f9fafb;
+  border-color: #e5e7eb;
+}
 
-  .col-price {
-    color: #111827;
-  }
+:where(:root[data-theme="light"]) .asset-detail-row {
+  border-bottom-color: #e5e7eb;
+}
 
-  .col-marketcap {
-    color: rgba(17, 24, 39, 0.5);
-  }
+:where(:root[data-theme="light"]) .asset-detail-label {
+  color: rgba(17, 24, 39, 0.45);
+}
 
-  .rank-badge {
-    color: rgba(17, 24, 39, 0.25);
-    background: transparent;
-  }
+:where(:root[data-theme="light"]) .asset-detail-value {
+  color: #111827;
+}
 
-  .stock-list-item:nth-child(2) .rank-badge {
-    color: #4f46e5;
-    background: rgba(79, 70, 229, 0.08);
-  }
+:where(:root[data-theme="light"]) .stock-list {
+  background: #fff;
+  border-color: #e5e7eb;
+}
 
-  .stock-list-item:nth-child(3) .rank-badge {
-    color: rgba(79, 70, 229, 0.65);
-    background: rgba(79, 70, 229, 0.05);
-  }
+:where(:root[data-theme="light"]) .stock-list-header {
+  color: rgba(17, 24, 39, 0.45);
+  border-bottom-color: #e5e7eb;
+}
 
-  .stock-list-item:nth-child(4) .rank-badge {
-    color: rgba(79, 70, 229, 0.45);
-    background: rgba(79, 70, 229, 0.04);
-  }
+:where(:root[data-theme="light"]) .stock-list-item {
+  border-color: #f3f4f6;
+}
 
-  .tab-buttons {
-    background: #f3f4f6;
-  }
+:where(:root[data-theme="light"]) .stock-list-item:hover {
+  background: #f9fafb;
+}
 
-  .tab-button {
-    color: rgba(17, 24, 39, 0.45);
-  }
+:where(:root[data-theme="light"]) .stock-name {
+  color: #111827;
+}
 
-  .tab-button:hover {
-    color: rgba(17, 24, 39, 0.7);
-  }
+:where(:root[data-theme="light"]) .stock-code {
+  color: rgba(17, 24, 39, 0.4);
+}
 
-  .tab-button.active {
-    background: #4f46e5;
-    color: #fff;
-  }
+:where(:root[data-theme="light"]) .col-price {
+  color: #111827;
+}
 
-  .hero p {
-    color: rgba(17, 24, 39, 0.5);
-  }
+:where(:root[data-theme="light"]) .col-marketcap {
+  color: rgba(17, 24, 39, 0.5);
+}
 
-  .status-badge {
-    background: rgba(74, 222, 128, 0.08);
-    border-color: rgba(74, 222, 128, 0.12);
-  }
+:where(:root[data-theme="light"]) .rank-badge {
+  color: rgba(17, 24, 39, 0.25);
+  background: transparent;
+}
 
-  .col-quantity {
-    color: rgba(17, 24, 39, 0.7);
-  }
+:where(:root[data-theme="light"]) .stock-list-item:nth-child(2) .rank-badge {
+  color: #4f46e5;
+  background: rgba(79, 70, 229, 0.08);
+}
 
-  .empty-holdings {
-    background: #fff;
-    border-color: #e5e7eb;
-  }
+:where(:root[data-theme="light"]) .stock-list-item:nth-child(3) .rank-badge {
+  color: rgba(79, 70, 229, 0.65);
+  background: rgba(79, 70, 229, 0.05);
+}
 
-  .empty-holdings p {
-    color: rgba(17, 24, 39, 0.45);
-  }
+:where(:root[data-theme="light"]) .stock-list-item:nth-child(4) .rank-badge {
+  color: rgba(79, 70, 229, 0.45);
+  background: rgba(79, 70, 229, 0.04);
+}
 
-  .search-dropdown {
-    background: #ffffff;
-    border-color: #e5e7eb;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
-  }
+:where(:root[data-theme="light"]) .tab-buttons {
+  background: #f3f4f6;
+}
 
-  .search-dropdown-item {
-    border-color: #f3f4f6;
-  }
+:where(:root[data-theme="light"]) .tab-button {
+  color: rgba(17, 24, 39, 0.45);
+}
 
-  .search-dropdown-item:hover,
-  .search-dropdown-item.selected {
-    background: rgba(100, 108, 255, 0.08);
-  }
+:where(:root[data-theme="light"]) .tab-button:hover {
+  color: rgba(17, 24, 39, 0.7);
+}
 
-  .search-dropdown-empty {
-    color: rgba(17, 24, 39, 0.45);
-  }
+:where(:root[data-theme="light"]) .tab-button.active {
+  background: #4f46e5;
+  color: #fff;
+}
 
-  .dropdown-name {
-    color: #111827;
-  }
+:where(:root[data-theme="light"]) .hero p {
+  color: rgba(17, 24, 39, 0.5);
+}
 
-  .dropdown-code {
-    color: rgba(17, 24, 39, 0.4);
-  }
+:where(:root[data-theme="light"]) .status-badge {
+  background: rgba(74, 222, 128, 0.08);
+  border-color: rgba(74, 222, 128, 0.12);
+}
 
-  .price-up {
-    color: #dc2626 !important;
-  }
+:where(:root[data-theme="light"]) .col-quantity {
+  color: rgba(17, 24, 39, 0.7);
+}
 
-  .price-down {
-    color: #2563eb !important;
-  }
+:where(:root[data-theme="light"]) .empty-holdings {
+  background: #fff;
+  border-color: #e5e7eb;
+}
 
-  .portfolio-opinion-btn {
-    background: rgba(100, 108, 255, 0.08);
-    color: #646cff;
-    border-color: rgba(100, 108, 255, 0.2);
-  }
+:where(:root[data-theme="light"]) .empty-holdings p {
+  color: rgba(17, 24, 39, 0.45);
+}
 
-  .portfolio-opinion-box {
-    background: rgba(100, 108, 255, 0.04);
-    border-color: rgba(100, 108, 255, 0.15);
-  }
+:where(:root[data-theme="light"]) .search-dropdown {
+  background: #ffffff;
+  border-color: #e5e7eb;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+}
 
-  .portfolio-opinion-header {
-    border-bottom-color: rgba(100, 108, 255, 0.15);
-    color: #111827;
-  }
+:where(:root[data-theme="light"]) .search-dropdown-item {
+  border-color: #f3f4f6;
+}
 
-  .portfolio-opinion-md {
-    color: #1f2937;
-  }
+:where(:root[data-theme="light"]) .search-dropdown-item:hover,
+:where(:root[data-theme="light"]) .search-dropdown-item.selected {
+  background: rgba(100, 108, 255, 0.08);
+}
 
-  .portfolio-opinion-md h3 {
-    color: #111827;
-    border-bottom-color: rgba(0, 0, 0, 0.08);
-  }
+:where(:root[data-theme="light"]) .search-dropdown-empty {
+  color: rgba(17, 24, 39, 0.45);
+}
 
-  .portfolio-opinion-md blockquote {
-    border-left-color: rgba(100, 108, 255, 0.3);
-    color: rgba(17, 24, 39, 0.55);
-    background: rgba(100, 108, 255, 0.04);
-  }
+:where(:root[data-theme="light"]) .dropdown-name {
+  color: #111827;
+}
 
-  .portfolio-opinion-refresh {
-    color: rgba(17, 24, 39, 0.4);
-  }
+:where(:root[data-theme="light"]) .dropdown-code {
+  color: rgba(17, 24, 39, 0.4);
+}
 
-  .portfolio-opinion-refresh:hover {
-    color: #646cff;
-  }
+:where(:root[data-theme="light"]) .price-up {
+  color: #dc2626 !important;
+}
 
-  .portfolio-opinion-loading {
-    color: rgba(17, 24, 39, 0.5);
-  }
+:where(:root[data-theme="light"]) .price-down {
+  color: #2563eb !important;
+}
 
+:where(:root[data-theme="light"]) .portfolio-opinion-btn {
+  background: rgba(100, 108, 255, 0.08);
+  color: #646cff;
+  border-color: rgba(100, 108, 255, 0.2);
+}
+
+:where(:root[data-theme="light"]) .portfolio-opinion-box {
+  background: rgba(100, 108, 255, 0.04);
+  border-color: rgba(100, 108, 255, 0.15);
+}
+
+:where(:root[data-theme="light"]) .portfolio-opinion-header {
+  border-bottom-color: rgba(100, 108, 255, 0.15);
+  color: #111827;
+}
+
+:where(:root[data-theme="light"]) .portfolio-opinion-md {
+  color: #1f2937;
+}
+
+:where(:root[data-theme="light"]) .portfolio-opinion-md h3 {
+  color: #111827;
+  border-bottom-color: rgba(0, 0, 0, 0.08);
+}
+
+:where(:root[data-theme="light"]) .portfolio-opinion-md blockquote {
+  border-left-color: rgba(100, 108, 255, 0.3);
+  color: rgba(17, 24, 39, 0.55);
+  background: rgba(100, 108, 255, 0.04);
+}
+
+:where(:root[data-theme="light"]) .portfolio-opinion-refresh {
+  color: rgba(17, 24, 39, 0.4);
+}
+
+:where(:root[data-theme="light"]) .portfolio-opinion-refresh:hover {
+  color: #646cff;
+}
+
+:where(:root[data-theme="light"]) .portfolio-opinion-loading {
+  color: rgba(17, 24, 39, 0.5);
+}
+
+:where(:root[data-theme="light"]) .col-prediction:not(.price-up):not(.price-down) {
+  color: rgba(17, 24, 39, 0.5);
+}
+
+.empty-hint {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.3);
+  margin-top: 0.5rem;
+}
+
+:where(:root[data-theme="light"]) .empty-hint {
+  color: rgba(17, 24, 39, 0.4);
 }

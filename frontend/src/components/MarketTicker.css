@@ -54,17 +54,24 @@
 .ticker-change.flat { color: rgba(255, 255, 255, 0.35); }
 
 /* Light Mode */
-@media (prefers-color-scheme: light) {
-  .market-ticker {
-    background: rgba(0, 0, 0, 0.02);
-    border-bottom-color: #e5e7eb;
-  }
+/* ── 라이트 테마 (data-theme="light", ThemeContext에서 전환) ── */
+:where(:root[data-theme="light"]) .market-ticker {
+  background: rgba(0, 0, 0, 0.02);
+  border-bottom-color: #e5e7eb;
+}
 
-  .ticker-item {
-    border-right-color: #e5e7eb;
-  }
+:where(:root[data-theme="light"]) .ticker-item {
+  border-right-color: #e5e7eb;
+}
 
-  .ticker-label { color: rgba(17, 24, 39, 0.45); }
-  .ticker-price { color: rgba(17, 24, 39, 0.88); }
-  .ticker-change.flat { color: rgba(17, 24, 39, 0.35); }
+:where(:root[data-theme="light"]) .ticker-label {
+  color: rgba(17, 24, 39, 0.45);
+}
+
+:where(:root[data-theme="light"]) .ticker-price {
+  color: rgba(17, 24, 39, 0.88);
+}
+
+:where(:root[data-theme="light"]) .ticker-change.flat {
+  color: rgba(17, 24, 39, 0.35);
 }

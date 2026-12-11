@@ -368,106 +368,105 @@
 }
 
 /* ===== Light Mode Support ===== */
-@media (prefers-color-scheme: light) {
-  .login-page {
-    background: #f3f4f6;
-  }
+/* ── 라이트 테마 (data-theme="light", ThemeContext에서 전환) ── */
+:where(:root[data-theme="light"]) .login-page {
+  background: #f3f4f6;
+}
 
-  .login-container {
-    background: #fff;
-    border-color: #e5e7eb;
-  }
+:where(:root[data-theme="light"]) .login-container {
+  background: #fff;
+  border-color: #e5e7eb;
+}
 
-  .login-header p {
-    color: rgba(17, 24, 39, 0.45);
-  }
+:where(:root[data-theme="light"]) .login-header p {
+  color: rgba(17, 24, 39, 0.45);
+}
 
-  .login-form .form-group label {
-    color: rgba(17, 24, 39, 0.5);
-  }
+:where(:root[data-theme="light"]) .login-form .form-group label {
+  color: rgba(17, 24, 39, 0.5);
+}
 
-  .login-form .form-group input {
-    background: #f9fafb;
-    border-color: #e5e7eb;
-    color: #111827;
-  }
+:where(:root[data-theme="light"]) .login-form .form-group input {
+  background: #f9fafb;
+  border-color: #e5e7eb;
+  color: #111827;
+}
 
-  .login-form .form-group input:focus {
-    border-color: #4f46e5;
-  }
+:where(:root[data-theme="light"]) .login-form .form-group input:focus {
+  border-color: #4f46e5;
+}
 
-  .login-form .form-group input::placeholder {
-    color: rgba(17, 24, 39, 0.3);
-  }
+:where(:root[data-theme="light"]) .login-form .form-group input::placeholder {
+  color: rgba(17, 24, 39, 0.3);
+}
 
-  .error-message {
-    background: rgba(239, 68, 68, 0.05);
-    border-color: rgba(239, 68, 68, 0.12);
-  }
+:where(:root[data-theme="light"]) .error-message {
+  background: rgba(239, 68, 68, 0.05);
+  border-color: rgba(239, 68, 68, 0.12);
+}
 
-  .login-info {
-    background: rgba(100, 108, 255, 0.04);
-    border-left-color: rgba(79, 70, 229, 0.2);
-  }
+:where(:root[data-theme="light"]) .login-info {
+  background: rgba(100, 108, 255, 0.04);
+  border-left-color: rgba(79, 70, 229, 0.2);
+}
 
-  .login-info h3 {
-    color: #111827;
-  }
+:where(:root[data-theme="light"]) .login-info h3 {
+  color: #111827;
+}
 
-  .login-info ol {
-    color: rgba(17, 24, 39, 0.55);
-  }
+:where(:root[data-theme="light"]) .login-info ol {
+  color: rgba(17, 24, 39, 0.55);
+}
 
-  .login-notice p {
-    color: rgba(17, 24, 39, 0.35);
-  }
+:where(:root[data-theme="light"]) .login-notice p {
+  color: rgba(17, 24, 39, 0.35);
+}
 
-  .step-number {
-    background: #e5e7eb;
-    color: #111827;
-  }
+:where(:root[data-theme="light"]) .step-number {
+  background: #e5e7eb;
+  color: #111827;
+}
 
-  .step-label {
-    color: rgba(17, 24, 39, 0.45);
-  }
+:where(:root[data-theme="light"]) .step-label {
+  color: rgba(17, 24, 39, 0.45);
+}
 
-  .step.active .step-label {
-    color: #111827;
-  }
+:where(:root[data-theme="light"]) .step.active .step-label {
+  color: #111827;
+}
 
-  .step-line {
-    background: #e5e7eb;
-  }
+:where(:root[data-theme="light"]) .step-line {
+  background: #e5e7eb;
+}
 
-  .check-button {
-    background: #f3f4f6;
-    color: rgba(17, 24, 39, 0.6);
-    border-color: #e5e7eb;
-  }
+:where(:root[data-theme="light"]) .check-button {
+  background: #f3f4f6;
+  color: rgba(17, 24, 39, 0.6);
+  border-color: #e5e7eb;
+}
 
-  .check-button:hover:not(:disabled) {
-    background: #e5e7eb;
-  }
+:where(:root[data-theme="light"]) .check-button:hover:not(:disabled) {
+  background: #e5e7eb;
+}
 
-  .back-button {
-    background: #f3f4f6;
-    color: rgba(17, 24, 39, 0.6);
-    border-color: #e5e7eb;
-  }
+:where(:root[data-theme="light"]) .back-button {
+  background: #f3f4f6;
+  color: rgba(17, 24, 39, 0.6);
+  border-color: #e5e7eb;
+}
 
-  .back-button:hover:not(:disabled) {
-    background: #e5e7eb;
-  }
+:where(:root[data-theme="light"]) .back-button:hover:not(:disabled) {
+  background: #e5e7eb;
+}
 
-  .login-footer {
-    border-top-color: #e5e7eb;
-  }
+:where(:root[data-theme="light"]) .login-footer {
+  border-top-color: #e5e7eb;
+}
 
-  .login-footer p {
-    color: rgba(17, 24, 39, 0.45);
-  }
+:where(:root[data-theme="light"]) .login-footer p {
+  color: rgba(17, 24, 39, 0.45);
+}
 
-  .login-footer a {
-    color: #4f46e5;
-  }
+:where(:root[data-theme="light"]) .login-footer a {
+  color: #4f46e5;
 }

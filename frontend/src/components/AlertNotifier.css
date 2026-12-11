@@ -72,3 +72,27 @@
 .an-close:hover {
   color: rgba(255, 255, 255, 0.8);
 }
+
+/* ── 라이트 테마 ── */
+:where(:root[data-theme="light"]) .an-toast {
+  background: #ffffff;
+  border-color: rgba(79, 70, 229, 0.35);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+:where(:root[data-theme="light"]) .an-title {
+  color: #111827;
+}
+
+:where(:root[data-theme="light"]) .an-desc,
+:where(:root[data-theme="light"]) .an-price {
+  color: rgba(17, 24, 39, 0.6);
+}
+
+:where(:root[data-theme="light"]) .an-close {
+  color: rgba(17, 24, 39, 0.4);
+}
+
+:where(:root[data-theme="light"]) .an-close:hover {
+  color: rgba(17, 24, 39, 0.8);
+}
