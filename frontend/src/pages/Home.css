@@ -462,6 +462,18 @@
   text-align: right;
 }
 
+.stock-list-header:has(.col-prediction),
+.stock-list-item:has(.col-prediction) {
+  grid-template-columns: 60px 1fr 120px 100px 100px;
+}
+
+.col-prediction {
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-align: right;
+  color: rgba(255, 255, 255, 0.5);
+}
+
 .col-marketcap {
   font-size: 0.82rem;
   text-align: right;
@@ -560,7 +572,9 @@
   }
 
   .stock-list-header:has(.col-marketcap),
-  .stock-list-item:has(.col-marketcap) {
+  .stock-list-item:has(.col-marketcap),
+  .stock-list-header:has(.col-prediction),
+  .stock-list-item:has(.col-prediction) {
     grid-template-columns: 50px 1fr 90px 70px 80px;
   }
 

@@ -1,0 +1,74 @@
+.an-stack {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: min(340px, calc(100vw - 2.5rem));
+}
+
+.an-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  background: #1c1c24;
+  border: 1px solid rgba(100, 108, 255, 0.45);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  animation: an-slide-in 0.2s ease-out;
+}
+
+@keyframes an-slide-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.an-icon {
+  font-size: 1.1rem;
+  line-height: 1.4;
+}
+
+.an-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.an-title {
+  color: rgba(255, 255, 255, 0.95);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.an-title:hover {
+  text-decoration: underline;
+}
+
+.an-desc,
+.an-price {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.8rem;
+}
+
+.an-price .up { color: #ef4444; }
+.an-price .down { color: #3b82f6; }
+
+.an-close {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+}
+
+.an-close:hover {
+  color: rgba(255, 255, 255, 0.8);
+}

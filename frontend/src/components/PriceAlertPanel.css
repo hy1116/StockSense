@@ -1,0 +1,111 @@
+.pa-form {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.pa-select,
+.pa-input {
+  padding: 0.55rem 0.75rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 0.85rem;
+  font-family: inherit;
+}
+
+.pa-select:focus,
+.pa-input:focus {
+  outline: none;
+  border-color: #646cff;
+}
+
+.pa-select option {
+  background: #1a1a2e;
+}
+
+.pa-input-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 140px;
+}
+
+.pa-input {
+  width: 100%;
+  padding-right: 2rem;
+  box-sizing: border-box;
+}
+
+.pa-unit {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 0.8rem;
+  pointer-events: none;
+}
+
+.pa-submit {
+  padding: 0.55rem 1rem;
+}
+
+.pa-hint {
+  margin: 0.5rem 0 0;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 0.75rem;
+}
+
+.pa-error {
+  margin: 0.4rem 0 0;
+  color: #f87171;
+  font-size: 0.8rem;
+}
+
+.pa-list {
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.pa-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 0.85rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+}
+
+.pa-item.triggered {
+  border-color: rgba(100, 108, 255, 0.35);
+}
+
+.pa-item-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.pa-item-cond {
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.pa-item-status {
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 0.75rem;
+}
+
+.pa-item-status.triggered {
+  color: #a5a9ff;
+}
+
+.pa-item-actions {
+  display: flex;
+  gap: 0.25rem;
+}

@@ -60,6 +60,22 @@ class NewsCrawlResponse(BaseModel):
     message: str
 
 
+class NewsSentimentDaily(BaseModel):
+    """일별 뉴스 감성 집계"""
+    date: str  # YYYY-MM-DD (KST)
+    positive: int = 0
+    negative: int = 0
+    neutral: int = 0
+    average_sentiment: Optional[float] = None
+
+
+class NewsSentimentTrend(BaseModel):
+    """기간별 뉴스 감성 추이"""
+    stock_code: str
+    period_days: int
+    daily: List[NewsSentimentDaily]
+
+
 class NewsSentimentStats(BaseModel):
     """뉴스 감성 분석 통계"""
     stock_code: str

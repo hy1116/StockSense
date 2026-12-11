@@ -19,6 +19,10 @@ class WatchlistItemResponse(BaseModel):
     current_price: Optional[int] = Field(None, description="현재가")
     change_rate: Optional[float] = Field(None, description="등락률")
     change_price: Optional[int] = Field(None, description="전일 대비")
+    predicted_price: Optional[float] = Field(None, description="최근 AI 단기 예측가")
+    predicted_change_rate: Optional[float] = Field(None, description="예측가의 예측 시점 대비 변동률(%)")
+    prediction_trend: Optional[str] = Field(None, description="예측 추세 (상승/하락/보합)")
+    prediction_date: Optional[str] = Field(None, description="예측 대상 날짜")
     created_at: datetime = Field(..., description="등록일시")
 
     class Config:

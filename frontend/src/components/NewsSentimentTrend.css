@@ -1,0 +1,72 @@
+.nst {
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.nst-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.nst-title {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.nst-summary {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.8rem;
+}
+
+.nst-summary b {
+  color: rgba(255, 255, 255, 0.85);
+  font-weight: 600;
+}
+
+.nst-skeleton {
+  height: 180px;
+  margin-bottom: 1.25rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.nst-tooltip {
+  padding: 0.5rem 0.7rem;
+  background: #1c1c1c;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.nst-tooltip-title {
+  margin-bottom: 0.3rem;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.nst-tooltip-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.nst-swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.nst-tooltip-label {
+  flex: 1;
+}
+
+.nst-tooltip-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}

@@ -1,10 +1,14 @@
 import { useParams } from 'react-router-dom'
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../contexts/AuthContext'
 import { getStockDetail, getStockChart, getStockPrediction, getStockAIOpinion, getComments, createComment, updateComment, deleteComment, getStockNews, buyStock, sellStock, getPredictionAccuracy, checkWatchlist, addToWatchlist, removeFromWatchlist } from '../services/api'
 import { createChart } from 'lightweight-charts'
 import ReactMarkdown from 'react-markdown'
+import PriceAlertPanel, { PRICE_ALERTS_QUERY_KEY } from '../components/PriceAlertPanel'
+import NewsSentimentTrend from '../components/NewsSentimentTrend'
+import { getPriceAlerts } from '../services/api'
+import { roundToTick } from '../utils/priceAlert'
 import './StockDetail.css'
 
 function StockDetail() {
@@ -52,6 +56,16 @@ function StockDetail() {
 
   // AI 예측 상세 드롭다운
   const [showPredDetails, setShowPredDetails] = useState(true)
+
+  // 가격 알림: 차트 클릭 가격 + 차트에 그릴 알림선
+  const [pickedPrice, setPickedPrice] = useState(null)
+  const alertPriceLinesRef = useRef([])
+  const { data: priceAlerts = [] } = useQuery({
+    queryKey: PRICE_ALERTS_QUERY_KEY,
+    queryFn: getPriceAlerts,
+    enabled: isLoggedIn,
+    staleTime: 30_000,
+  })
 
   // 관심종목 관련 state
   const [isWatchlisted, setIsWatchlisted] = useState(false)
@@ -527,6 +541,13 @@ function StockDetail() {
     // 스크롤 비활성화 상태이므로 항상 전체 데이터를 표시
     chart.timeScale().fitContent()
 
+    // 차트 클릭 → 해당 가격을 알림 목표가로
+    chart.subscribeClick((param) => {
+      if (!param.point) return
+      const price = roundToTick(candleSeries.coordinateToPrice(param.point.y))
+      if (price) setPickedPrice({ price, nonce: Date.now() })
+    })
+
     const handleResize = () => {
       if (chartContainerRef.current && chartInstanceRef.current) {
         chartInstanceRef.current.applyOptions({
@@ -558,6 +579,26 @@ function StockDetail() {
       if (cleanup) cleanup()
     }
   }, [initChart])
+
+  // 대기 중인 가격 알림을 차트에 점선으로 표시 (차트가 다시 만들어질 때도 다시 그림)
+  useEffect(() => {
+    const series = candlestickSeriesRef.current
+    if (!series) return
+    alertPriceLinesRef.current.forEach(line => {
+      try { series.removePriceLine(line) } catch { /* 이전 시리즈의 선 */ }
+    })
+    alertPriceLinesRef.current = priceAlerts
+      .filter(a => a.stock_code === symbol && a.is_active && !a.is_triggered
+        && (a.condition === 'above' || a.condition === 'below'))
+      .map(a => series.createPriceLine({
+        price: a.target_price,
+        color: '#a5a9ff',
+        lineWidth: 1,
+        lineStyle: 2,
+        axisLabelVisible: true,
+        title: a.condition === 'above' ? '알림 ▲' : '알림 ▼',
+      }))
+  }, [priceAlerts, symbol, initChart])
 
   // 장 운영 시간 체크 함수 (KST 09:00 ~ 15:30)
   const isMarketOpen = () => {
@@ -1424,9 +1465,24 @@ function StockDetail() {
         )}
       </section>
 
+      {/* 가격 알림 */}
+      {isLoggedIn && (
+        <section className="sd-card">
+          <h2>가격 알림</h2>
+          <PriceAlertPanel
+            stockCode={symbol}
+            stockName={basic_info.stock_name}
+            currentPrice={basic_info.current_price}
+            pickedPrice={pickedPrice}
+          />
+        </section>
+      )}
+
       {/* 뉴스 */}
       <section className="sd-card">
         <h2>관련 뉴스 <span className="sd-count">{totalNews}</span></h2>
+
+        <NewsSentimentTrend stockCode={symbol} />
 
         <div className="sd-news-list">
           {news.length === 0 && !newsLoading ? (

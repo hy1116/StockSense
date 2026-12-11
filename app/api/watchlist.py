@@ -8,7 +8,7 @@ from sqlalchemy import select, func, delete, text
 
 from app.database import get_db
 from app.models.watchlist import Watchlist
-from app.models.stock import Stock
+from app.models.stock import Stock, Prediction
 from app.schemas.watchlist import (
     WatchlistAddRequest, WatchlistItemResponse,
     WatchlistListResponse, WatchlistCheckResponse
@@ -64,6 +64,27 @@ async def require_auth_user_id(
     return user_id
 
 
+async def _get_latest_predictions(db: AsyncSession, stock_codes: list[str]) -> dict:
+    """종목코드별 가장 최근 예측 1건 (PostgreSQL DISTINCT ON)"""
+    if not stock_codes:
+        return {}
+    try:
+        result = await db.execute(
+            select(Prediction)
+            .where(Prediction.stock_code.in_(stock_codes))
+            .order_by(
+                Prediction.stock_code,
+                Prediction.prediction_date.desc(),
+                Prediction.created_at.desc(),
+            )
+            .distinct(Prediction.stock_code)
+        )
+        return {p.stock_code: p for p in result.scalars().all()}
+    except Exception as e:
+        logger.warning(f"Failed to load latest predictions: {e}")
+        return {}
+
+
 # ===== API 엔드포인트 =====
 
 @router.get("/", response_model=WatchlistListResponse)
@@ -83,6 +104,11 @@ async def get_watchlist(
         )
         result = await db.execute(query)
         rows = result.all()
+
+        # 종목별 가장 최근 AI 예측 (모델 재실행 없이 저장된 결과만 사용)
+        latest_predictions = await _get_latest_predictions(
+            db, [w.stock_code for w, _, _ in rows]
+        )
 
         items = []
         for watchlist_item, stock_name, market in rows:
@@ -104,6 +130,13 @@ async def get_watchlist(
             except Exception as e:
                 logger.warning(f"Failed to fetch price for {watchlist_item.stock_code}: {e}")
 
+            pred = latest_predictions.get(watchlist_item.stock_code)
+            predicted_change_rate = None
+            if pred and pred.current_price:
+                predicted_change_rate = round(
+                    (pred.predicted_price - pred.current_price) / pred.current_price * 100, 2
+                )
+
             items.append(WatchlistItemResponse(
                 id=watchlist_item.id,
                 stock_code=watchlist_item.stock_code,
@@ -112,6 +145,10 @@ async def get_watchlist(
                 current_price=current_price,
                 change_rate=change_rate,
                 change_price=change_price,
+                predicted_price=pred.predicted_price if pred else None,
+                predicted_change_rate=predicted_change_rate,
+                prediction_trend=pred.trend if pred else None,
+                prediction_date=pred.prediction_date if pred else None,
                 created_at=watchlist_item.created_at
             ))
 

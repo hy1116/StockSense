@@ -1,7 +1,7 @@
 """뉴스 API 라우터"""
 import logging
 from typing import Optional
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select, func, and_
@@ -14,12 +14,15 @@ from app.schemas.news import (
     NewsListResponse,
     NewsCrawlRequest,
     NewsCrawlResponse,
-    NewsSentimentStats
+    NewsSentimentStats,
+    NewsSentimentDaily,
+    NewsSentimentTrend,
 )
 from app.services.news_crawler import crawl_stock_news, search_stock_news
 from app.services.news_summarizer import NewsSummarizer
 
 router = APIRouter(prefix="/api/news", tags=["news"])
+KST = timezone(timedelta(hours=9))
 logger = logging.getLogger(__name__)
 
 
@@ -145,6 +148,64 @@ async def get_news_sentiment_stats(
     except Exception as e:
         logger.error(f"Error fetching sentiment stats: {e}")
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/{stock_code}/trend", response_model=NewsSentimentTrend)
+async def get_news_sentiment_trend(
+    stock_code: str,
+    days: int = Query(14, ge=1, le=90),
+    db: AsyncSession = Depends(get_db)
+):
+    """종목별 일별 뉴스 감성 추이 (KST 기준, 뉴스 없는 날은 0으로 채움)"""
+    try:
+        today = datetime.now(KST).date()
+        start_day = today - timedelta(days=days - 1)
+        start_at = datetime.combine(start_day, datetime.min.time(), tzinfo=KST)
+
+        kst_day = func.date(func.timezone("Asia/Seoul", StockNews.published_at)).label("day")
+        rows = (await db.execute(
+            select(
+                kst_day,
+                StockNews.sentiment_label,
+                func.count(StockNews.id),
+                func.avg(StockNews.sentiment_score),
+            )
+            .where(
+                StockNews.stock_code == stock_code,
+                StockNews.published_at >= start_at,
+            )
+            .group_by(kst_day, StockNews.sentiment_label)
+        )).all()
+
+        buckets = {
+            start_day + timedelta(days=i): {"positive": 0, "negative": 0, "neutral": 0, "_sum": 0.0, "_n": 0}
+            for i in range(days)
+        }
+        for day, label, count, avg_score in rows:
+            bucket = buckets.get(day)
+            if bucket is None:
+                continue
+            if label in ("positive", "negative", "neutral"):
+                bucket[label] += count
+            if avg_score is not None:
+                bucket["_sum"] += float(avg_score) * count
+                bucket["_n"] += count
+
+        daily = [
+            NewsSentimentDaily(
+                date=day.isoformat(),
+                positive=b["positive"],
+                negative=b["negative"],
+                neutral=b["neutral"],
+                average_sentiment=round(b["_sum"] / b["_n"], 3) if b["_n"] else None,
+            )
+            for day, b in sorted(buckets.items())
+        ]
+        return NewsSentimentTrend(stock_code=stock_code, period_days=days, daily=daily)
+
+    except Exception as e:
+        logger.error(f"Error fetching sentiment trend: {e}")
+        raise HTTPException(status_code=500, detail="감성 추이 조회 중 오류가 발생했습니다")
 
 
 @router.post("/crawl", response_model=NewsCrawlResponse)

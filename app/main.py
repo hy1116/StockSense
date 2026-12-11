@@ -16,6 +16,7 @@ from app.config import get_settings
 from app.services.kafka_client import close_kafka_producer
 from app.services.price_producer import run_price_producer
 from app.services.alert_consumer import run_alert_consumer
+from app.services.alert_notifier import run_alert_notifier
 from app.services.naver_finance import close_naver_finance_client
 
 logger.remove()
@@ -31,7 +32,10 @@ _REQ_BODY_MAX = 300  # 요청 바디 로그 최대 길이 (bytes)
 class LoggingMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
         # WebSocket 및 Health 체크 스킵
-        if request.url.path.startswith("/api/portfolio/ws/") or request.url.path == "/health":
+        # SSE(알림 스트림)는 장시간 연결이라 미들웨어를 거치지 않음
+        if (request.url.path.startswith("/api/portfolio/ws/")
+                or request.url.path == "/health"
+                or request.url.path == "/api/alerts/stream"):
             return await call_next(request)
 
         start_time = time.time()
@@ -101,7 +105,8 @@ async def lifespan(app: FastAPI):
     # Kafka 백그라운드 태스크 시작
     producer_task = asyncio.create_task(run_price_producer(), name="price-producer")
     consumer_task = asyncio.create_task(run_alert_consumer(), name="alert-consumer")
-    logger.info("Kafka background tasks started (price-producer, alert-consumer)")
+    notifier_task = asyncio.create_task(run_alert_notifier(), name="alert-notifier")
+    logger.info("Kafka background tasks started (price-producer, alert-consumer, alert-notifier)")
 
     yield
 
@@ -111,7 +116,8 @@ async def lifespan(app: FastAPI):
     # Kafka 태스크 취소
     producer_task.cancel()
     consumer_task.cancel()
-    await asyncio.gather(producer_task, consumer_task, return_exceptions=True)
+    notifier_task.cancel()
+    await asyncio.gather(producer_task, consumer_task, notifier_task, return_exceptions=True)
     logger.info("Kafka background tasks stopped")
 
     # Kafka Producer 종료

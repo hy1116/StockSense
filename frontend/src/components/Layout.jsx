@@ -1,6 +1,7 @@
 import { Outlet, Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import MarketTicker from './MarketTicker'
+import AlertNotifier from './AlertNotifier'
 import './Layout.css'
 
 function Layout() {
@@ -42,6 +43,7 @@ function Layout() {
       <main className="main-content">
         <Outlet />
       </main>
+      <AlertNotifier enabled={isLoggedIn} />
       <footer className="footer">
         <p>&copy; 2026 StockSense. All rights reserved.</p>
       </footer>

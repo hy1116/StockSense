@@ -558,6 +558,7 @@ function Home() {
                 <span className="col-name">종목명</span>
                 <span className="col-price">현재가</span>
                 <span className="col-change">등락률</span>
+                <span className="col-prediction">AI 예측</span>
               </div>
               {watchlistData.items.map((item, index) => (
                 <Link
@@ -578,6 +579,14 @@ function Home() {
                   <span className={`col-change ${getPriceChangeClass(item.change_rate)}`}>
                     {item.change_rate != null
                       ? `${item.change_rate > 0 ? '+' : ''}${item.change_rate.toFixed(2)}%`
+                      : '-'}
+                  </span>
+                  <span
+                    className={`col-prediction ${getPriceChangeClass(item.predicted_change_rate)}`}
+                    title={item.prediction_date ? `${item.prediction_date} 예측가 ${formatNumber(Math.round(item.predicted_price))}원` : '아직 예측 기록이 없습니다'}
+                  >
+                    {item.predicted_change_rate != null
+                      ? `${item.predicted_change_rate > 0 ? '▲' : item.predicted_change_rate < 0 ? '▼' : ''} ${Math.abs(item.predicted_change_rate).toFixed(2)}%`
                       : '-'}
                   </span>
                 </Link>

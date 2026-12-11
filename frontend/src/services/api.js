@@ -273,6 +273,43 @@ export const getNewsSentimentStats = async (stockCode, days = 7) => {
   return response.data
 }
 
+export const getNewsSentimentTrend = async (stockCode, days = 14) => {
+  const response = await api.get(`/api/news/${stockCode}/trend`, {
+    params: { days }
+  })
+  return response.data
+}
+
+// ===== Price Alert API =====
+
+export const getPriceAlerts = async () => {
+  const response = await api.get('/api/alerts')
+  return response.data
+}
+
+// condition: 'above' | 'below' (targetValue=원) / 'rate_above' | 'rate_below' (targetValue=%)
+export const createPriceAlert = async (stockCode, stockName, condition, targetValue) => {
+  const response = await api.post('/api/alerts', {
+    stock_code: stockCode,
+    stock_name: stockName,
+    condition,
+    target_price: targetValue,
+  })
+  return response.data
+}
+
+export const deletePriceAlert = async (alertId) => {
+  await api.delete(`/api/alerts/${alertId}`)
+}
+
+export const resetPriceAlert = async (alertId) => {
+  const response = await api.post(`/api/alerts/${alertId}/reset`)
+  return response.data
+}
+
+// 발동 알림 SSE 스트림 URL (쿠키 인증)
+export const PRICE_ALERT_STREAM_URL = `${API_BASE_URL}/api/alerts/stream`
+
 // ===== Watchlist API =====
 
 export const getWatchlist = async () => {

@@ -12,6 +12,8 @@ class PriceAlert(Base):
     condition:
         - "above": 현재가가 target_price 이상이면 알림
         - "below": 현재가가 target_price 이하이면 알림
+        - "rate_above": 당일 등락률이 +target_price% 이상이면 알림
+        - "rate_below": 당일 등락률이 -target_price% 이하이면 알림
     """
     __tablename__ = "price_alerts"
 
@@ -21,8 +23,8 @@ class PriceAlert(Base):
     stock_name = Column(String(100), nullable=True)               # 종목명 (예: 삼성전자)
 
     # 알림 조건
-    condition = Column(String(10), nullable=False)    # "above" | "below"
-    target_price = Column(Float, nullable=False)      # 목표 가격
+    condition = Column(String(10), nullable=False)    # "above" | "below" | "rate_above" | "rate_below"
+    target_price = Column(Float, nullable=False)      # 목표값 (가격 조건: 원 / 등락률 조건: %)
 
     # 상태
     is_active = Column(Boolean, default=True, nullable=False)       # 알림 활성화 여부
