@@ -9,7 +9,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy import select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.watchlist import get_current_user_id
+from app.api.deps import get_current_user_id
 from app.database import get_db
 from app.models.price_alert import PriceAlert
 from app.schemas.price_alert import (

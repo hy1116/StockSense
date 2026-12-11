@@ -7,6 +7,7 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
+from app.api.deps import get_session
 from app.database import get_db
 from app.models.user import User
 from app.schemas.auth import (
@@ -17,7 +18,7 @@ from app.schemas.auth import (
 from app.services.auth import (
     create_access_token, verify_token,
     hash_password, verify_password,
-    encrypt_data, decrypt_data,
+    encrypt_data, decrypt_data, needs_reencrypt, reencrypt,
     get_session_manager, SessionManager
 )
 from app.services.kis_api import KISAPIClient
@@ -30,37 +31,9 @@ settings = get_settings()
 
 
 async def get_current_user(
-    request: Request,
-    credentials: Optional[HTTPAuthorizationCredentials] = Depends(security),
-    db: AsyncSession = Depends(get_db)
+    session: Optional[dict] = Depends(get_session),
 ) -> Optional[UserInfo]:
-    """현재 인증된 사용자 정보 조회"""
-    token = None
-
-    # 1. Authorization 헤더에서 토큰 추출
-    if credentials:
-        token = credentials.credentials
-
-    # 2. Cookie에서 토큰 추출 (fallback)
-    if not token:
-        token = request.cookies.get("access_token")
-
-    if not token:
-        return None
-
-    # JWT 검증
-    payload = verify_token(token)
-    if not payload:
-        return None
-
-    session_id = payload.get("session_id")
-    if not session_id:
-        return None
-
-    # Redis에서 세션 확인
-    session_manager = get_session_manager()
-    session = session_manager.get_session(session_id)
-
+    """현재 인증된 사용자 정보 조회 (토큰·세션 검증은 deps.get_session 공용)"""
     if not session:
         return None
 
@@ -200,8 +173,15 @@ async def login(
                 message="비활성화된 계정입니다"
             )
 
-        # 4. 마지막 로그인 시간 업데이트
+        # 4. 마지막 로그인 시간 업데이트 + 예전 키로 암호화된 KIS 키 재암호화
         user.last_login_at = datetime.now()
+        for field in ("kis_api_key", "kis_api_secret"):
+            value = getattr(user, field)
+            if value and needs_reencrypt(value):
+                try:
+                    setattr(user, field, reencrypt(value))
+                except Exception:
+                    logger.warning(f"KIS 키 재암호화 실패: user={user.id}, field={field}")
         await db.commit()
 
         # 5. Redis에 세션 저장

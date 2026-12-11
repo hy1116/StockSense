@@ -1,63 +1,20 @@
 """댓글 API 라우터"""
 import logging
 from typing import Optional
-from fastapi import APIRouter, HTTPException, Depends, Query, Request
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi import APIRouter, HTTPException, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, delete
 
+from app.api.deps import get_current_user_id, require_user_id as require_auth_user_id
 from app.database import get_db
 from app.models.comment import Comment
 from app.models.user import User
 from app.schemas.comment import (
     CommentCreate, CommentUpdate, CommentResponse, CommentListResponse
 )
-from app.services.auth import verify_token, get_session_manager
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/comments", tags=["comments"])
-security = HTTPBearer(auto_error=False)
-
-
-async def get_current_user_id(
-    request: Request,
-    credentials: Optional[HTTPAuthorizationCredentials] = Depends(security)
-) -> Optional[int]:
-    """현재 인증된 사용자 ID 조회"""
-    token = None
-
-    if credentials:
-        token = credentials.credentials
-    if not token:
-        token = request.cookies.get("access_token")
-
-    if not token:
-        return None
-
-    payload = verify_token(token)
-    if not payload:
-        return None
-
-    session_id = payload.get("session_id")
-    if not session_id:
-        return None
-
-    session_manager = get_session_manager()
-    session = session_manager.get_session(session_id)
-
-    if not session:
-        return None
-
-    return session.get("user_id")
-
-
-async def require_auth_user_id(
-    user_id: Optional[int] = Depends(get_current_user_id)
-) -> int:
-    """인증 필수 - 사용자 ID 반환"""
-    if not user_id:
-        raise HTTPException(status_code=401, detail="인증이 필요합니다")
-    return user_id
 
 
 @router.get("/{stock_code}", response_model=CommentListResponse)

@@ -12,7 +12,7 @@ import logging
 from app.api import portfolio, prediction, auth, comment, ml_model, news, watchlist, market
 from app.api import price_alert
 from app.database import init_db, close_db
-from app.config import get_settings
+from app.config import DEFAULT_JWT_SECRET, get_settings
 from app.services.kafka_client import close_kafka_producer
 from app.services.price_producer import run_price_producer
 from app.services.alert_consumer import run_alert_consumer
@@ -94,11 +94,25 @@ logging.getLogger("aiokafka").setLevel(logging.WARNING)
 logging.getLogger("sqlalchemy").setLevel(logging.WARNING)          # 모든 sqlalchemy 서브로거 포함
 logging.getLogger("sqlalchemy.engine.Engine").setLevel(logging.WARNING)  # echo 직접 억제
 
+def _check_security_settings():
+    """보안 설정 점검: 운영(DEBUG=False)에서 기본 JWT 키면 시작 거부"""
+    settings = get_settings()
+    if settings.jwt_secret_key == DEFAULT_JWT_SECRET:
+        if not settings.debug:
+            raise RuntimeError("JWT_SECRET_KEY(또는 JWT_SECRET)가 기본값입니다. 운영 환경에서는 반드시 설정하세요")
+        logger.warning("⚠️ 기본 JWT 키 사용 중 (DEBUG 모드라 허용). 운영 배포 전 반드시 변경하세요")
+    if not settings.encryption_key:
+        logger.warning("⚠️ ENCRYPTION_KEY 미설정: KIS 키 암호화에 JWT 키를 사용합니다")
+    if not settings.admin_api_token:
+        logger.info("ADMIN_API_TOKEN 미설정: 관리자 API(모델 활성화, 뉴스 크롤링 등)는 비활성화됩니다")
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """애플리케이션 생명주기 관리"""
     # ── 시작 ──────────────────────────────────────
     logger.info("Starting StockSense API...")
+    _check_security_settings()
     await init_db()
     logger.info("Database initialized")
 

@@ -1,5 +1,8 @@
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings
 from functools import lru_cache
+
+DEFAULT_JWT_SECRET = "your-super-secret-key-change-in-production"
 
 
 class Settings(BaseSettings):
@@ -37,9 +40,19 @@ class Settings(BaseSettings):
     redis_password: str = ""
 
     # JWT Configuration
-    jwt_secret_key: str = "your-super-secret-key-change-in-production"
+    # k8s 매니페스트는 JWT_SECRET 이름으로 주입하므로 두 이름 모두 허용
+    jwt_secret_key: str = Field(
+        DEFAULT_JWT_SECRET,
+        validation_alias=AliasChoices("jwt_secret_key", "jwt_secret"),
+    )
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 60 * 24  # 24시간
+
+    # 사용자 KIS 키 암호화 키 (JWT 키와 분리). 비어 있으면 JWT 키에서 파생 (하위 호환)
+    encryption_key: str = ""
+
+    # 운영용 API(모델 활성화, 뉴스 크롤링 등) 보호 토큰. 비어 있으면 해당 API 전부 거부
+    admin_api_token: str = ""
 
     # Session Configuration
     session_expire_seconds: int = 60 * 60 * 24  # 24시간

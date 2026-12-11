@@ -35,6 +35,7 @@ from app.schemas.portfolio import (
 from app.services.kis_api import get_kis_client, KISAPIClient
 from app.services.prediction import get_prediction_service, PredictionService
 from app.services.redis_client import get_redis_client
+from app.api.deps import get_user_kis_client, require_user_id
 from app.api.prediction import _save_prediction_to_db
 from app.services.naver_finance import get_naver_finance_client
 from app.database import get_db
@@ -105,7 +106,7 @@ async def search_stocks(
 
 @router.get("/balance", response_model=PortfolioSummary)
 async def get_portfolio_balance(
-    client: KISAPIClient = Depends(get_kis_client)
+    client: KISAPIClient = Depends(get_user_kis_client)
 ):
     """계좌 잔고 및 포트폴리오 조회"""
     try:
@@ -254,7 +255,7 @@ async def get_stock_ai_opinion(
 
 
 @router.post("/portfolio/ai-opinion")
-async def get_portfolio_ai_opinion(request: dict):
+async def get_portfolio_ai_opinion(request: dict, _user_id: int = Depends(require_user_id)):
     """보유 포트폴리오 AI 종합 의견 (Gemini)"""
     try:
         from app.services.stock_opinion import generate_portfolio_opinion
@@ -560,7 +561,7 @@ async def get_stock_chart(
 @router.post("/buy", response_model=OrderResponse)
 async def buy_stock(
     order: OrderRequest,
-    client: KISAPIClient = Depends(get_kis_client)
+    client: KISAPIClient = Depends(get_user_kis_client)
 ):
     """주식 매수"""
     try:
@@ -601,7 +602,7 @@ async def buy_stock(
 @router.post("/sell", response_model=OrderResponse)
 async def sell_stock(
     order: OrderRequest,
-    client: KISAPIClient = Depends(get_kis_client)
+    client: KISAPIClient = Depends(get_user_kis_client)
 ):
     """주식 매도"""
     try:
@@ -641,7 +642,7 @@ async def sell_stock(
 
 @router.get("/orders", response_model=List[OrderHistory])
 async def get_order_history(
-    client: KISAPIClient = Depends(get_kis_client)
+    client: KISAPIClient = Depends(get_user_kis_client)
 ):
     """주문 내역 조회"""
     try:

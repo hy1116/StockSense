@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select, func, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.deps import require_admin
 from app.database import get_db
 from app.models.stock_news import StockNews
 from app.schemas.news import (
@@ -208,7 +209,7 @@ async def get_news_sentiment_trend(
         raise HTTPException(status_code=500, detail="감성 추이 조회 중 오류가 발생했습니다")
 
 
-@router.post("/crawl", response_model=NewsCrawlResponse)
+@router.post("/crawl", response_model=NewsCrawlResponse, dependencies=[Depends(require_admin)])
 async def crawl_news(
     request: NewsCrawlRequest,
     db: AsyncSession = Depends(get_db)
@@ -282,7 +283,7 @@ async def crawl_news(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.post("/search-crawl", response_model=NewsCrawlResponse)
+@router.post("/search-crawl", response_model=NewsCrawlResponse, dependencies=[Depends(require_admin)])
 async def search_and_crawl_news(
     stock_code: str,
     stock_name: str,
@@ -356,7 +357,7 @@ async def search_and_crawl_news(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.post("/summarize-batch")
+@router.post("/summarize-batch", dependencies=[Depends(require_admin)])
 async def summarize_existing_news(
     limit: int = Query(100, ge=1, le=1000, description="처리할 최대 뉴스 수"),
     db: AsyncSession = Depends(get_db)

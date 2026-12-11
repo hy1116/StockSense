@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, update
 
+from app.api.deps import require_admin
 from app.database import get_db
 from app.models.ml_model import ModelTrainingHistory
 from app.schemas.ml_model import (
@@ -171,7 +172,7 @@ async def get_model_detail(
         raise HTTPException(status_code=500, detail="모델 상세 조회 중 오류가 발생했습니다")
 
 
-@router.post("/activate")
+@router.post("/activate", dependencies=[Depends(require_admin)])
 async def activate_model(
     request: ModelActivateRequest,
     db: AsyncSession = Depends(get_db)

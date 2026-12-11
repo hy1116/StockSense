@@ -5,12 +5,13 @@ import logging
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 from jose import jwt, JWTError
-from cryptography.fernet import Fernet
+from cryptography.fernet import Fernet, InvalidToken, MultiFernet
+from functools import lru_cache
 from passlib.context import CryptContext
 import base64
 import hashlib
 
-from app.config import get_settings
+from app.config import DEFAULT_JWT_SECRET, get_settings
 from app.services.redis_client import get_redis_client
 
 logger = logging.getLogger(__name__)
@@ -23,24 +24,60 @@ KST = timezone(timedelta(hours=9))
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 
-def _get_encryption_key() -> bytes:
-    """JWT secret key를 Fernet 키로 변환"""
-    key = hashlib.sha256(settings.jwt_secret_key.encode()).digest()
-    return base64.urlsafe_b64encode(key)
+def _derive_fernet_key(secret: str) -> bytes:
+    """임의 문자열 → Fernet 키 (SHA-256)"""
+    return base64.urlsafe_b64encode(hashlib.sha256(secret.encode()).digest())
+
+
+@lru_cache()
+def _get_fernet_keys() -> tuple:
+    """암호화 키 목록 (첫 번째 = 암호화용, 나머지 = 예전 데이터 복호화용)
+
+    1순위: ENCRYPTION_KEY (설정 시)
+    이후 : 현재 JWT 키, 기본 JWT 키 — 예전에 JWT 키로 암호화한 데이터 복호화용
+    """
+    secrets_in_order = []
+    if settings.encryption_key:
+        secrets_in_order.append(settings.encryption_key)
+    secrets_in_order += [settings.jwt_secret_key, DEFAULT_JWT_SECRET]
+
+    keys, seen = [], set()
+    for secret in secrets_in_order:
+        key = _derive_fernet_key(secret)
+        if key not in seen:
+            seen.add(key)
+            keys.append(Fernet(key))
+    return tuple(keys)
+
+
+def _get_fernet() -> MultiFernet:
+    """암호화: 첫 번째 키 사용 / 복호화: 모든 키 시도"""
+    return MultiFernet(list(_get_fernet_keys()))
 
 
 def encrypt_data(data: str) -> str:
-    """민감한 데이터 암호화"""
-    fernet = Fernet(_get_encryption_key())
-    encrypted = fernet.encrypt(data.encode())
-    return encrypted.decode()
+    """민감한 데이터 암호화 (1순위 키)"""
+    return _get_fernet().encrypt(data.encode()).decode()
 
 
 def decrypt_data(encrypted_data: str) -> str:
-    """암호화된 데이터 복호화"""
-    fernet = Fernet(_get_encryption_key())
-    decrypted = fernet.decrypt(encrypted_data.encode())
-    return decrypted.decode()
+    """암호화된 데이터 복호화 (예전 키로 암호화된 것도 지원)"""
+    return _get_fernet().decrypt(encrypted_data.encode()).decode()
+
+
+def needs_reencrypt(encrypted_data: str) -> bool:
+    """1순위 키가 아닌 예전 키로 암호화되어 있으면 True"""
+    primary = _get_fernet_keys()[0]
+    try:
+        primary.decrypt(encrypted_data.encode())
+        return False
+    except InvalidToken:
+        return True
+
+
+def reencrypt(encrypted_data: str) -> str:
+    """예전 키로 암호화된 데이터를 1순위 키로 다시 암호화"""
+    return _get_fernet().rotate(encrypted_data.encode()).decode()
 
 
 def _prepare_password(password: str) -> str:

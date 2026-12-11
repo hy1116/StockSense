@@ -1,11 +1,11 @@
 """관심종목 API 라우터"""
 import logging
 from typing import Optional
-from fastapi import APIRouter, HTTPException, Depends, Request
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi import APIRouter, HTTPException, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, delete, text
 
+from app.api.deps import get_current_user_id, require_user_id as require_auth_user_id
 from app.database import get_db
 from app.models.watchlist import Watchlist
 from app.models.stock import Stock, Prediction
@@ -13,55 +13,10 @@ from app.schemas.watchlist import (
     WatchlistAddRequest, WatchlistItemResponse,
     WatchlistListResponse, WatchlistCheckResponse
 )
-from app.services.auth import verify_token, get_session_manager
 from app.services.kis_api import get_kis_client, KISAPIClient
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/watchlist", tags=["watchlist"])
-security = HTTPBearer(auto_error=False)
-
-
-# ===== 인증 의존성 (comment.py 패턴 재사용) =====
-
-async def get_current_user_id(
-    request: Request,
-    credentials: Optional[HTTPAuthorizationCredentials] = Depends(security)
-) -> Optional[int]:
-    """현재 인증된 사용자 ID 조회"""
-    token = None
-
-    if credentials:
-        token = credentials.credentials
-    if not token:
-        token = request.cookies.get("access_token")
-
-    if not token:
-        return None
-
-    payload = verify_token(token)
-    if not payload:
-        return None
-
-    session_id = payload.get("session_id")
-    if not session_id:
-        return None
-
-    session_manager = get_session_manager()
-    session = session_manager.get_session(session_id)
-
-    if not session:
-        return None
-
-    return session.get("user_id")
-
-
-async def require_auth_user_id(
-    user_id: Optional[int] = Depends(get_current_user_id)
-) -> int:
-    """인증 필수 - 사용자 ID 반환"""
-    if not user_id:
-        raise HTTPException(status_code=401, detail="인증이 필요합니다")
-    return user_id
 
 
 async def _get_latest_predictions(db: AsyncSession, stock_codes: list[str]) -> dict:
