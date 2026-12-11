@@ -82,8 +82,8 @@ spec:
           value: "/app/ml-logs"
         - name: DATABASE_URL
           valueFrom:
-            configMapKeyRef:
-              name: stocksense-config
+            secretKeyRef:
+              name: stocksense-secret
               key: DATABASE_URL
         - name: KIS_APP_KEY
           valueFrom:
@@ -106,7 +106,7 @@ spec:
               name: stocksense-secret
               key: KIS_ACCOUNT_PRODUCT_CODE
         - name: KIS_USE_MOCK
-          value: "True"
+          value: "False"
         - name: KIS_BASE_URL
           value: "https://openapi.koreainvestment.com:9443"
         - name: REDIS_HOST
@@ -164,8 +164,8 @@ spec:
           value: "/app/ml-logs"
         - name: DATABASE_URL
           valueFrom:
-            configMapKeyRef:
-              name: stocksense-config
+            secretKeyRef:
+              name: stocksense-secret
               key: DATABASE_URL
         volumeMounts:
         - name: ml-data

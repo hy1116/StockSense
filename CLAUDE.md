@@ -130,7 +130,8 @@ PostgreSQL with SQLAlchemy 2.0 async. Key tables: `stocks`, `users`, `watchlist`
 ### Environment Configuration
 Key `.env` variables:
 - `KIS_APP_KEY`, `KIS_APP_SECRET`, `KIS_ACCOUNT_NUMBER` – required for trading features
-- `KIS_USE_MOCK=True` – use KIS mock/paper trading environment
+- `KIS_BASE_URL` – decides real vs mock trading codes (`openapi…:9443` real, `openapivts…:29443` mock); `KIS_USE_MOCK` alone does not switch servers
+- `ENCRYPTION_KEY` – encrypts users' KIS keys; `ADMIN_API_TOKEN` – `X-Admin-Token` for model activation / news crawl APIs (unset = disabled)
 - `DATABASE_URL` – `postgresql+asyncpg://...` (async driver required)
 - `KAFKA_BOOTSTRAP_SERVERS` – `localhost:9092` for local dev, `kafka:29092` inside Docker
 - `REDIS_HOST`, `REDIS_PORT`

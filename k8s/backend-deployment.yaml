@@ -45,8 +45,8 @@ spec:
           value: "2"
         - name: DATABASE_URL
           valueFrom:
-            configMapKeyRef:
-              name: stocksense-config
+            secretKeyRef:
+              name: stocksense-secret
               key: DATABASE_URL
         - name: REDIS_HOST
           valueFrom:
@@ -85,6 +85,47 @@ spec:
             secretKeyRef:
               name: stocksense-secret
               key: GEMINI_API_KEY
+              optional: true
+        # ── 이미지에 .env를 넣지 않으므로 운영 설정은 여기서 주입 ──
+        - name: DEBUG
+          value: "false"           # true면 SQL 로그 출력 + 테이블 자동 생성 (운영 금지)
+        - name: LOG_LEVEL
+          value: "INFO"
+        # KIS: 거래 코드(실전/모의)는 KIS_BASE_URL로 결정됨
+        #   실전 https://openapi.koreainvestment.com:9443 / 모의 https://openapivts.koreainvestment.com:29443
+        - name: KIS_BASE_URL
+          value: "https://openapi.koreainvestment.com:9443"
+        - name: KIS_USE_MOCK
+          value: "false"
+        - name: KIS_CUST_TYPE
+          value: "P"
+        # 서버 공용 KIS 키: 시세·순위 등 시장 데이터 조회 전용 (주문·잔고는 사용자 본인 키)
+        - name: KIS_APP_KEY
+          valueFrom:
+            secretKeyRef:
+              name: stocksense-secret
+              key: KIS_APP_KEY
+        - name: KIS_APP_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: stocksense-secret
+              key: KIS_APP_SECRET
+        - name: KIS_ACCOUNT_NUMBER
+          valueFrom:
+            secretKeyRef:
+              name: stocksense-secret
+              key: KIS_ACCOUNT_NUMBER
+        - name: KIS_ACCOUNT_PRODUCT_CODE
+          valueFrom:
+            secretKeyRef:
+              name: stocksense-secret
+              key: KIS_ACCOUNT_PRODUCT_CODE
+        # 관리자 API 토큰 (없으면 관리자 API 비활성화)
+        - name: ADMIN_API_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: stocksense-secret
+              key: ADMIN_API_TOKEN
               optional: true
         volumeMounts:
         # models-storage: DB 로드 실패 시 fallback 전용 (emptyDir → 재시작 시 DB에서 재로드)

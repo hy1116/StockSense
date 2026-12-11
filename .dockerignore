@@ -59,7 +59,8 @@ htmlcov/
 # Logs
 *.log
 
-# Environment
+# Environment (비밀값이 이미지에 들어가지 않도록. 운영 설정은 k8s env/Secret으로 주입)
+.env
 .env.local
 .env.*.local
 

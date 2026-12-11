@@ -6,7 +6,7 @@ metadata:
 data:
   REDIS_HOST: "redis-service"
   REDIS_PORT: "6379"
-  DATABASE_URL: "postgresql+asyncpg://postgres:1234@postgres-service:5432/stocksense"
+  # DATABASE_URL은 비밀번호가 포함되어 stocksense-secret으로 이동
   POSTGRES_DB: "stocksense"
   POSTGRES_USER: "postgres"
   # k8s 내부에서 Kafka 접근 주소 (ClusterIP Service 이름)

@@ -15,6 +15,10 @@ from app.services.redis_client import get_redis_client
 
 logger = logging.getLogger(__name__)
 
+REAL_BASE_URL = "https://openapi.koreainvestment.com:9443"
+MOCK_SERVER_HOST = "openapivts.koreainvestment.com"
+MOCK_BASE_URL = f"https://{MOCK_SERVER_HOST}:29443"
+
 
 class KISAPIClient:
     """한국투자증권 OpenAPI 클라이언트"""
@@ -34,7 +38,16 @@ class KISAPIClient:
         self.account_number = account_number
         self.account_product_code = account_product_code
         self.base_url = base_url
-        self.use_mock = use_mock
+        # 모의/실전 거래 코드(tr_id)는 실제로 접속하는 서버로 결정한다.
+        # (예전에는 use_mock으로 tr_id만 바꿔서, 실전 서버에 모의 코드가 섞여 매도·주문내역이 실패하고
+        #  매수는 use_mock=True인데도 실전 코드로 나갔다)
+        self.is_mock_server = MOCK_SERVER_HOST in base_url
+        if use_mock and not self.is_mock_server:
+            logger.warning(
+                "KIS use_mock=True지만 base_url이 실전 서버입니다 → 실전 거래 코드를 사용합니다. "
+                f"모의투자는 KIS_BASE_URL을 {MOCK_BASE_URL} 로 설정하세요"
+            )
+        self.use_mock = self.is_mock_server
         self.cust_type = cust_type
 
         # Redis 클라이언트
@@ -145,9 +158,13 @@ class KISAPIClient:
         except requests.exceptions.RequestException as e:
             raise Exception(f"토큰 발급 네트워크 오류: {str(e)}")
 
+    def _trading_tr_id(self, real_tr_id: str) -> str:
+        """계좌 거래용 tr_id: 실전 TTTC… / 모의 VTTC…"""
+        return "V" + real_tr_id[1:] if self.is_mock_server else real_tr_id
+
     def get_balance(self) -> Dict:
         """계좌 잔고 조회"""
-        tr_id = "TTTC8434R" if self.use_mock else "VTTC8434R"
+        tr_id = self._trading_tr_id("TTTC8434R")
         url = f"{self.base_url}/uapi/domestic-stock/v1/trading/inquire-balance"
 
         headers = self._get_headers(tr_id, True)
@@ -213,7 +230,7 @@ class KISAPIClient:
             price: 주문가격 (지정가) - 시장가는 0
             order_type: 주문유형 (00: 지정가, 01: 시장가)
         """
-        tr_id = "TTTC0802U" if self.use_mock else "VTTC0802U"
+        tr_id = self._trading_tr_id("TTTC0802U")
         url = f"{self.base_url}/uapi/domestic-stock/v1/trading/order-cash"
 
         headers = self._get_headers(tr_id)
@@ -252,7 +269,7 @@ class KISAPIClient:
             price: 주문가격 (지정가) - 시장가는 0
             order_type: 주문유형 (00: 지정가, 01: 시장가)
         """
-        tr_id = "VTTC0801U" if self.use_mock else "TTTC0801U"
+        tr_id = self._trading_tr_id("TTTC0801U")
         url = f"{self.base_url}/uapi/domestic-stock/v1/trading/order-cash"
 
         headers = self._get_headers(tr_id)
@@ -605,7 +622,7 @@ class KISAPIClient:
 
     def get_order_history(self) -> Dict:
         """주문 내역 조회"""
-        tr_id = "VTTC8001R" if self.use_mock else "TTTC8001R"
+        tr_id = self._trading_tr_id("TTTC8001R")
         url = f"{self.base_url}/uapi/domestic-stock/v1/trading/inquire-daily-ccld"
 
         headers = self._get_headers(tr_id)

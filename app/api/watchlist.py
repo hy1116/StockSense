@@ -13,7 +13,7 @@ from app.schemas.watchlist import (
     WatchlistAddRequest, WatchlistItemResponse,
     WatchlistListResponse, WatchlistCheckResponse
 )
-from app.services.kis_api import get_kis_client, KISAPIClient
+from app.services.naver_finance import get_naver_finance_client
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/watchlist", tags=["watchlist"])
@@ -46,9 +46,12 @@ async def _get_latest_predictions(db: AsyncSession, stock_codes: list[str]) -> d
 async def get_watchlist(
     db: AsyncSession = Depends(get_db),
     current_user_id: int = Depends(require_auth_user_id),
-    client: KISAPIClient = Depends(get_kis_client)
 ):
-    """관심종목 목록 조회 (현재가 포함)"""
+    """관심종목 목록 조회 (현재가 포함)
+
+    현재가는 네이버 금융(비동기)으로 전 종목 동시 조회.
+    예전엔 동기 KIS 호출을 종목 수만큼 순차 실행해 그동안 서버 이벤트 루프 전체가 멈췄다.
+    """
     try:
         # 관심종목 + stocks 테이블 조인으로 종목명/시장 가져오기
         query = (
@@ -65,25 +68,25 @@ async def get_watchlist(
             db, [w.stock_code for w, _, _ in rows]
         )
 
+        # 현재가 동시 조회 (실패한 종목은 결과에서 빠짐 → '-' 표시)
+        prices: dict = {}
+        if rows:
+            try:
+                prices = await get_naver_finance_client().get_prices_bulk(
+                    [w.stock_code for w, _, _ in rows]
+                )
+            except Exception as e:
+                logger.warning(f"Failed to fetch watchlist prices: {e}")
+
         items = []
         for watchlist_item, stock_name, market in rows:
-            # KIS API로 현재가 조회
-            current_price = None
-            change_rate = None
-            change_price = None
-
-            try:
-                price_result = client.get_stock_price(watchlist_item.stock_code)
-                if price_result.get("rt_cd") == "0":
-                    output = price_result.get("output", {})
-                    current_price = int(output.get("stck_prpr", 0))
-                    change_rate = float(output.get("prdy_ctrt", 0))
-                    change_price = int(output.get("prdy_vrss", 0))
-                    # stocks 테이블에 종목명이 없으면 KIS 응답에서 가져오기
-                    if not stock_name:
-                        stock_name = output.get("hts_kor_isnm", "")
-            except Exception as e:
-                logger.warning(f"Failed to fetch price for {watchlist_item.stock_code}: {e}")
+            price = prices.get(watchlist_item.stock_code) or {}
+            current_price = price.get("price") or None
+            change_rate = price.get("change_rate") if price else None
+            change_price = price.get("change") if price else None
+            # stocks 테이블에 종목명이 없으면 시세 응답에서 가져오기
+            if not stock_name:
+                stock_name = price.get("stock_name")
 
             pred = latest_predictions.get(watchlist_item.stock_code)
             predicted_change_rate = None
