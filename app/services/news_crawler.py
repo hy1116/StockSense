@@ -1,4 +1,5 @@
 """뉴스 크롤링 서비스"""
+import html
 import logging
 import re
 import asyncio
@@ -15,10 +16,11 @@ logger = logging.getLogger(__name__)
 
 
 class NewsCrawler:
-    """네이버 금융 뉴스 크롤러"""
+    """네이버 증권 종목 뉴스 크롤러"""
 
-    # 네이버 금융 뉴스 URL
-    NAVER_FINANCE_NEWS_URL = "https://finance.naver.com/item/news_news.naver"
+    # 네이버 증권 종목 뉴스 API (JSON)
+    NAVER_STOCK_NEWS_API = "https://m.stock.naver.com/api/news/stock/{code}"
+    PAGE_SIZE = 20
     NAVER_NEWS_DETAIL_URL = "https://finance.naver.com"
 
     # 요청 헤더
@@ -26,7 +28,7 @@ class NewsCrawler:
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
         'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
         'Accept-Language': 'ko-KR,ko;q=0.9,en-US;q=0.8,en;q=0.7',
-        'Referer': 'https://finance.naver.com/',
+        'Referer': 'https://m.stock.naver.com/',
     }
 
     def __init__(self):
@@ -84,69 +86,62 @@ class NewsCrawler:
         stock_name: str,
         page: int
     ) -> List[Dict]:
-        """단일 페이지 뉴스 크롤링"""
-        params = {
-            'code': stock_code,
-            'page': page,
-            'sm': 'title_entity_id.basic',
-            'clusterId': ''
-        }
+        """단일 페이지 뉴스 조회 (네이버 증권 모바일 JSON API)
+
+        기존 finance.naver.com/item/news_news.naver 페이지는 2026-12 기준 410 Gone으로 종료됨.
+        응답은 클러스터 배열: [{"total": n, "items": [{...}, ...]}, ...]
+        """
+        url = self.NAVER_STOCK_NEWS_API.format(code=stock_code)
+        params = {'pageSize': self.PAGE_SIZE, 'page': page}
 
         try:
-            response = await self.client.get(self.NAVER_FINANCE_NEWS_URL, params=params)
+            response = await self.client.get(url, params=params)
             response.raise_for_status()
+            clusters = response.json()
+        except (httpx.HTTPError, ValueError) as e:
+            logger.error(f"❌ News API error for {stock_code} page {page}: {e}")
+            return []
 
-            soup = BeautifulSoup(response.text, 'html.parser')
-            news_list = []
-
-            # 뉴스 테이블에서 뉴스 추출
-            news_table = soup.select('table.type5 tbody tr')
-
-            for row in news_table:
+        news_list = []
+        for cluster in clusters or []:
+            for item in cluster.get('items', []):
                 try:
-                    # 제목이 있는 행만 처리
-                    title_elem = row.select_one('td.title a')
-                    if not title_elem:
+                    office_id = item.get('officeId')
+                    article_id = item.get('articleId')
+                    if not office_id or not article_id:
                         continue
 
-                    title = title_elem.get_text(strip=True)
-                    url = title_elem.get('href', '')
+                    title = html.unescape(item.get('titleFull') or item.get('title') or '').strip()
+                    if not title:
+                        continue
 
-                    # 상대 URL을 절대 URL로 변환
-                    if url and not url.startswith('http'):
-                        url = urljoin(self.NAVER_NEWS_DETAIL_URL, url)
-
-                    # 출처
-                    source_elem = row.select_one('td.info')
-                    source = source_elem.get_text(strip=True) if source_elem else None
-
-                    # 날짜
-                    date_elem = row.select_one('td.date')
-                    date_str = date_elem.get_text(strip=True) if date_elem else None
-                    published_at = self._parse_date(date_str)
-
-                    news_item = {
+                    body = item.get('body')
+                    news_list.append({
                         'stock_code': stock_code,
                         'stock_name': stock_name,
                         'title': title,
-                        'url': url,
-                        'source': source,
-                        'published_at': published_at,
-                        'content': None,  # 상세 페이지에서 가져올 수 있음
-                        'image_url': None,
-                    }
-
-                    news_list.append(news_item)
-
+                        'url': item.get('mobileNewsUrl')
+                               or f"https://n.news.naver.com/mnews/article/{office_id}/{article_id}",
+                        'source': item.get('officeName'),
+                        'published_at': self._parse_api_datetime(item.get('datetime')),
+                        'content': html.unescape(body).strip() if body else None,
+                        'image_url': item.get('imageOriginLink'),
+                    })
                 except Exception as e:
-                    logger.warning(f"⚠️ Error parsing news row: {e}")
+                    logger.warning(f"⚠️ Error parsing news item: {e}")
                     continue
 
-            return news_list
+        return news_list
 
-        except httpx.HTTPError as e:
-            logger.error(f"❌ HTTP error: {e}")
-            return []
+    @staticmethod
+    def _parse_api_datetime(value: Optional[str]) -> Optional[datetime]:
+        """'202612110952' (YYYYMMDDHHMM, KST) → aware datetime"""
+        if not value:
+            return None
+        try:
+            return datetime.strptime(value, "%Y%m%d%H%M").replace(tzinfo=KST)
+        except ValueError:
+            return None
 
     async def crawl_news_content(self, url: str) -> Optional[Dict]:
         """뉴스 상세 내용 크롤링
